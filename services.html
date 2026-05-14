@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>آخر الخدمات - Marketing Team</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800;900&display=swap');
+
+        :root {
+            --brand-yellow: #ffcc4e;
+            --brand-black: #0d0d0f;
+            --brand-white: #ffffff;
+            --brand-soft: #fff8df;
+            --brand-gray: #6b7280;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            color: var(--brand-black);
+            background:
+                radial-gradient(circle at top right, rgba(255, 204, 78, 0.42), transparent 23%),
+                radial-gradient(circle at bottom left, rgba(255, 204, 78, 0.18), transparent 28%),
+                linear-gradient(180deg, #0d0d0f 0%, #111214 26%, #f7f2dd 26%, #fff8df 100%);
+        }
+
+        h1, h2, h3, h4, .display-font {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .soft-shadow {
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.18);
+        }
+
+        .panel-blur {
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .number-outline {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.16);
+            color: transparent;
+        }
+
+        .section-line {
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-line::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -14px;
+            width: 90px;
+            height: 5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ffcc4e, #ffffff);
+        }
+
+        .placeholder-grid {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useState } = React;
+
+        const Icon = ({ children, className, size = 24, ...props }) => (
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width={size}
+                height={size}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={className}
+                {...props}
+            >
+                {children}
+            </svg>
+        );
+
+        const Menu = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></Icon>;
+        const Search = (props) => <Icon {...props}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></Icon>;
+        const Check = (props) => <Icon {...props}><path d="M20 6 9 17l-5-5" /></Icon>;
+
+        const navLinks = [
+            { name: 'الرئيسية', href: 'marketing-team.html' },
+            { name: 'جديد', href: 'offers.html' },
+            { name: 'الخدمات', href: 'services.html', current: true },
+            { name: 'التغطية', href: 'coverage.html' },
+            { name: 'الفعاليات', href: 'events.html' },
+            { name: 'Brand Lab', href: 'brand-lab.html' }
+        ];
+
+        // أضف الخدمات الجديدة برقم id أعلى من السابق لتظهر أعلى البطاقات، مع بقاء الخدمة المثبتة في الصدارة.
+        const services = [
+            {
+                id: 1,
+                featured: true,
+                number: '01',
+                label: 'الخدمة الأبرز',
+                category: 'استعلام فوري',
+                title: 'الرمز السحري بين يديك',
+                subtitle: 'تعرف على أرصدتك وباقاتك',
+                primaryLabel: 'الرمز',
+                primaryValue: '#144*',
+                secondaryLabel: 'التكلفة',
+                secondaryValue: 'مجاني',
+                description: 'لا تدع الإنترنت ينقطع فجأة. بلمسة واحدة استخدم الرمز #144* لتظل دائماً في الصورة وتعرف رصيدك وصلاحية باقاتك خلال ثوانٍ.',
+                features: [
+                    'معرفة الرصيد المتبقي من الدقائق والرسائل والإنترنت',
+                    'الاطلاع على تاريخ صلاحية الباقات المفعلة',
+                    'استعلام سريع من الهاتف مباشرة',
+                    'لا يحتاج إلى تطبيق أو اتصال إنترنت'
+                ],
+                actionCode: '#144*',
+                actionMethods: ['استعلام مجاني مباشر', 'سريع من أي هاتف'],
+                image: 'Services photos/code.png',
+                heroFit: 'cover',
+                heroPosition: 'center center'
+            },
+            {
+                id: 2,
+                number: '02',
+                label: 'الخدمة الرقمية',
+                category: 'إدارة رقمية',
+                title: 'تحكم في تطبيق YOU',
+                subtitle: 'لأنه عالمك الرقمي',
+                primaryLabel: 'الوصول',
+                primaryValue: 'YOUApp',
+                secondaryLabel: 'التوفر',
+                secondaryValue: '24/7',
+                description: 'إدارة عالمك الرقمي بسهولة عبر التطبيق، من شراء الباقات إلى تسديد الفواتير ومتابعة الأرصدة والاشتراك في الخدمات الإضافية.',
+                features: [
+                    'شراء وإدارة الباقات',
+                    'تسديد الفواتير ومتابعة الأرصدة',
+                    'الاشتراك وإلغاء الخدمات الإضافية',
+                    'تحويل الرصيد وإدارة المجموعة العائلية'
+                ],
+                actionCode: 'YOUApp',
+                actionMethods: ['إدارة الباقات', 'الفواتير والأرصدة', 'الخدمات الإضافية'],
+                image: 'Main Page photos/YOUAPP.jpg'
+            },
+            {
+                id: 3,
+                number: '03',
+                label: 'خدمة مرنة',
+                category: 'رصيد مؤقت',
+                title: 'خدمة واصل',
+                subtitle: 'من #YOU خدمة واصل',
+                primaryLabel: 'رمز الطلب',
+                primaryValue: '#202*',
+                secondaryLabel: 'القيمة',
+                secondaryValue: '100 ريال',
+                description: 'تمكن خدمة واصل مشتركي الدفع المسبق من الحصول على مبلغ 100 ريال بدون أي رسوم إضافية، ويستخدم الرصيد إلى كل الشبكات المحلية ثم يتم خصم المبلغ عند أول تعبئة للرصيد.',
+                features: [
+                    '100 ريال لمشتركي الدفع المسبق',
+                    'بدون أي رسوم إضافية',
+                    'يستخدم إلى كل الشبكات المحلية',
+                    'يخصم المبلغ عند أول تعبئة للرصيد'
+                ],
+                actionCode: '#202*',
+                actionMethods: ['مشتركو الدفع المسبق', 'أرسل "واصل1" إلى 111', 'شروط الخدمة مجاناً'],
+                image: 'Services photos/wasel.png'
+            },
+            {
+                id: 4,
+                number: '04',
+                label: 'خدمة التجوال',
+                category: 'Roaming SMS',
+                title: 'طمنهم عليك أثناء التجوال',
+                subtitle: 'بالرسائل القصيرة حول العالم',
+                primaryLabel: 'الاستقبال',
+                primaryValue: 'مجاني',
+                secondaryLabel: 'الفئة',
+                secondaryValue: 'الفوترة',
+                description: 'خدمة مخصصة لمشتركي الفوترة تتيح استقبال الرسائل مجاناً حول العالم، مع تعرفة واضحة لإرسال الرسائل أثناء التجوال إلى أي وجهة.',
+                features: [
+                    'استقبال الرسائل مجاناً حول العالم',
+                    'إرسال الرسائل لأي وجهة من العالم بسعر 100 ريال',
+                    'من الإمارات: 150 ريال',
+                    'عبر التجوال البحري والجوي: 230 ريال'
+                ],
+                actionCode: 'roaming@you.com.ye',
+                actionMethods: ['مخصصة لمشتركي الفوترة', 'التفعيل عبر مراكز الخدمة', 'تواصل مع فريق التجوال'],
+                image: 'Main Page photos/SMSRoaming.jpg',
+                heroFit: 'cover',
+                heroPosition: 'center center'
+            }
+        ];
+
+        const assetSrc = (path) => encodeURI(path);
+        const cssBgUrl = (path) => `url("${encodeURI(path)}")`;
+        const sharedLogoSrc = 'Offers Photos/company-logo.jpg';
+
+        const BrandLogo = ({ className = 'h-12 w-auto', alt = 'شعار الشركة' }) => (
+            <img
+                src={assetSrc(sharedLogoSrc)}
+                alt={alt}
+                loading="lazy"
+                className={`block object-contain ${className}`}
+            />
+        );
+
+        const normalizeSearchText = (value = '') => value.toLowerCase().replace(/\s+/g, ' ').trim();
+
+        const performPageSearch = (query) => {
+            const normalizedQuery = normalizeSearchText(query);
+            if (!normalizedQuery) return false;
+
+            const candidates = Array.from(document.querySelectorAll('article, section, main h1, main h2, main h3, li'))
+                .filter((element) => !element.closest('header') && !element.closest('footer'));
+
+            const match = candidates.find((element) => normalizeSearchText(element.textContent).includes(normalizedQuery));
+
+            if (match) {
+                match.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const previousOutline = match.style.outline;
+                const previousOutlineOffset = match.style.outlineOffset;
+                const previousTransition = match.style.transition;
+                match.style.transition = 'outline 0.2s ease, outline-offset 0.2s ease';
+                match.style.outline = '3px solid #ffcc4e';
+                match.style.outlineOffset = '10px';
+                window.setTimeout(() => {
+                    match.style.outline = previousOutline;
+                    match.style.outlineOffset = previousOutlineOffset;
+                    match.style.transition = previousTransition;
+                }, 1800);
+                return true;
+            }
+
+            if (typeof window.find === 'function' && window.find(query, false, false, true, false, false, false)) {
+                return true;
+            }
+
+            window.alert('لم يتم العثور على نتيجة مطابقة داخل الصفحة.');
+            return false;
+        };
+
+        const SearchForm = ({ placeholder, fullWidth = false, onSubmitDone }) => {
+            const [query, setQuery] = useState('');
+
+            const handleSubmit = (event) => {
+                event.preventDefault();
+                const normalizedQuery = query.trim();
+                if (!normalizedQuery) return;
+                onSubmitDone?.();
+                window.location.href = `search.html?${new URLSearchParams({ q: normalizedQuery }).toString()}`;
+            };
+
+            return (
+                <form onSubmit={handleSubmit} className={`flex items-center gap-2 ${fullWidth ? 'w-full' : ''}`}>
+                    <span className="sr-only">بحث</span>
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        dir="rtl"
+                        lang="ar"
+                        placeholder={placeholder}
+                        className={`${fullWidth ? 'w-full py-3' : 'w-56 py-2.5'} rounded-full border border-white/15 bg-white px-5 text-right text-sm text-black placeholder:text-black/45 outline-none transition focus:border-[#ffcc4e]`}
+                    />
+                    <button
+                        type="submit"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                        aria-label="تنفيذ البحث"
+                    >
+                        <Search size={18} />
+                    </button>
+                </form>
+            );
+        };
+
+        const BannerImage = () => {
+            const [hasError, setHasError] = useState(false);
+
+            if (hasError) {
+                return (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#18181b] via-[#232326] to-[#111214] text-center text-white">
+                        <div className="px-6">
+                            <div className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs font-bold text-[#ffcc4e]">
+                                Services Banner
+                            </div>
+                            <div className="mt-4 text-3xl font-extrabold">البانر الرئيسي للخدمات</div>
+                            <p className="mt-3 text-sm leading-7 text-white/70">
+                                ضع صورة الخدمات داخل مجلد Main Page photos بهذا الاسم:
+                                <br />
+                                <strong>services.jpg</strong>
+                            </p>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div
+                    className="h-full w-full bg-cover bg-center bg-no-repeat"
+                    style={{ backgroundImage: cssBgUrl('Main Page photos/services.jpg') }}
+                    role="img"
+                    aria-label="البانر الرئيسي للخدمات"
+                >
+                    <img
+                        src={assetSrc('Main Page photos/services.jpg')}
+                        alt=""
+                        loading="lazy"
+                        onError={() => setHasError(true)}
+                        className="hidden"
+                        aria-hidden="true"
+                    />
+                </div>
+            );
+        };
+
+        const ServiceImage = ({ src, alt, title, label, large = false, fit = 'contain', position = 'center', backgroundClass = '' }) => {
+            const [hasError, setHasError] = useState(false);
+
+            if (!src || hasError) {
+                return (
+                    <div className={`placeholder-grid flex h-full min-h-[240px] items-center justify-center bg-gradient-to-br from-[#18181b] via-[#232326] to-[#111214] text-center text-white ${large ? 'min-h-[420px] lg:min-h-[620px]' : ''}`}>
+                        <div className="px-6">
+                            <div className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-1 text-xs font-bold text-[#ffcc4e]">
+                                {label}
+                            </div>
+                            <div className="mt-4 text-3xl font-extrabold">{title}</div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <img
+                    src={assetSrc(src)}
+                    alt={alt}
+                    loading="lazy"
+                    onError={() => setHasError(true)}
+                    className={`h-full w-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} ${backgroundClass} ${large ? 'min-h-[420px] lg:min-h-[620px]' : 'min-h-[220px]'}`}
+                    style={{ objectPosition: position }}
+                />
+            );
+        };
+
+        const Navbar = () => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            return (
+                <header className="sticky top-0 z-50">
+                    <nav className="border-b border-white/10 bg-black/90 text-white backdrop-blur-xl">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex min-h-[84px] items-center justify-between gap-4 py-4">
+                                <a href="marketing-team.html" className="flex items-center gap-3 shrink-0">
+                                    <BrandLogo />
+                                    <div>
+                                        <div className="display-font text-xl font-extrabold uppercase tracking-[0.22em]">
+                                            MarketingTeam
+                                        </div>
+                                        <div className="text-xs text-white/55">صفحة الخدمات</div>
+                                    </div>
+                                </a>
+
+                                <div className="hidden lg:flex items-center gap-7">
+                                    {navLinks.map((link) => (
+                                        <a
+                                            key={link.name}
+                                            href={link.href}
+                                            className={`text-sm font-bold transition-colors ${link.current ? 'text-[#ffcc4e]' : 'text-white/82 hover:text-[#ffcc4e]'}`}
+                                        >
+                                            {link.name}
+                                        </a>
+                                    ))}
+                                </div>
+
+                                <div className="hidden md:flex items-center gap-3">
+                                    <SearchForm placeholder="ابحث عن خدمة" />
+                                    <button
+                                        type="button"
+                                        className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                        onClick={() => setIsOpen((value) => !value)}
+                                        aria-expanded={isOpen}
+                                        aria-controls="mobile-menu"
+                                        aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                                    >
+                                        {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                    </button>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                    onClick={() => setIsOpen((value) => !value)}
+                                    aria-expanded={isOpen}
+                                    aria-controls="mobile-menu"
+                                    aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                                >
+                                    {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {isOpen && (
+                            <div id="mobile-menu" className="border-t border-white/10 lg:hidden">
+                                <div className="max-w-7xl mx-auto px-4 pb-5 pt-4">
+                                    <div className="mb-4 md:hidden">
+                                        <SearchForm placeholder="ابحث عن خدمة" fullWidth={true} onSubmitDone={() => setIsOpen(false)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        {navLinks.map((link) => (
+                                            <a
+                                                key={link.name}
+                                                href={link.href}
+                                                className={`rounded-2xl px-4 py-3 text-sm font-bold transition ${link.current ? 'bg-[#ffcc4e] text-black' : 'bg-white/5 text-white hover:bg-[#ffcc4e] hover:text-black'}`}
+                                                onClick={() => setIsOpen(false)}
+                                            >
+                                                {link.name}
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </nav>
+                </header>
+            );
+        };
+
+        const Hero = () => (
+            <section
+                className="overflow-hidden"
+                style={{
+                    background: 'linear-gradient(135deg, #ffcc4e 0%, #f3be3b 34%, #1a1a1a 70%, #000000 100%)'
+                }}
+            >
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+                    <div className="reveal visible">
+                        <div
+                            className="soft-shadow overflow-hidden rounded-[34px]"
+                            style={{
+                                background: 'linear-gradient(135deg, #ffcc4e 0%, #efb62c 36%, #1a1a1a 72%, #000000 100%)'
+                            }}
+                        >
+                            <div
+                                className="h-[320px] w-full md:h-[440px] lg:h-[560px]"
+                                style={{
+                                    background: 'linear-gradient(135deg, #ffcc4e 0%, #efb62c 36%, #1a1a1a 72%, #000000 100%)'
+                                }}
+                            >
+                                <BannerImage />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const ServiceHeroCard = ({ item }) => (
+            <article id={`service-${item.number}`} className="reveal scroll-mt-28 overflow-hidden rounded-[36px] bg-[#0f1012] text-white soft-shadow">
+                <div className="grid lg:grid-cols-[0.92fr_1.08fr]">
+                    <div className="relative order-2 lg:order-1">
+                        <ServiceImage
+                            src={item.image}
+                            alt={item.title}
+                            title={item.title}
+                            label={item.label}
+                            large={true}
+                            fit={item.heroFit || 'contain'}
+                            position={item.heroPosition || 'center center'}
+                            backgroundClass="bg-[#f6f0df]"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"></div>
+                        <div className="absolute bottom-6 right-6 rounded-full border border-white/10 bg-black/50 px-4 py-2 text-xs font-bold tracking-[0.18em] text-[#ffcc4e] panel-blur">
+                            {item.category}
+                        </div>
+                    </div>
+                    <div className="order-1 flex flex-col justify-between p-7 md:p-9 lg:order-2 lg:p-11">
+                        <div>
+                            <div className="flex items-start justify-between gap-4">
+                                <div>
+                                    <div className="inline-flex rounded-full bg-[#ffcc4e] px-4 py-1 text-xs font-black tracking-[0.18em] text-black">
+                                        {item.label}
+                                    </div>
+                                    <h2 className="mt-5 text-3xl md:text-5xl font-extrabold leading-[1.2]">
+                                        {item.title}
+                                    </h2>
+                                    <p className="mt-3 text-lg font-bold text-white/70">{item.subtitle}</p>
+                                </div>
+                                <div className="number-outline text-6xl md:text-8xl font-black leading-none">
+                                    {item.number}
+                                </div>
+                            </div>
+                            <p className="mt-6 max-w-xl text-base leading-8 text-white/78">
+                                {item.description}
+                            </p>
+                        </div>
+
+                        <div className="mt-8">
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <div className="rounded-[26px] bg-white/6 p-5">
+                                    <div className="text-xs font-bold tracking-[0.18em] text-[#ffcc4e]">{item.primaryLabel}</div>
+                                    <div className="mt-2 text-3xl font-extrabold">{item.primaryValue}</div>
+                                </div>
+                                <div className="rounded-[26px] bg-white/6 p-5">
+                                    <div className="text-xs font-bold tracking-[0.18em] text-[#ffcc4e]">{item.secondaryLabel}</div>
+                                    <div className="mt-2 text-3xl font-extrabold">{item.secondaryValue}</div>
+                                </div>
+                            </div>
+
+                            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                                {item.features.map((feature) => (
+                                    <div key={feature} className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/5 px-4 py-3 text-sm font-bold text-white/82">
+                                        <Check size={16} className="shrink-0 text-[#ffcc4e]" />
+                                        <span>{feature}</span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {(item.actionCode || item.actionMethods?.length) && (
+                                <div className="mt-5 rounded-[28px] bg-[#ffcc4e] p-5 text-black">
+                                    <div className="flex flex-wrap items-start justify-between gap-4">
+                                        <div>
+                                            <div className="text-xs font-black tracking-[0.2em]">الوصول السريع</div>
+                                            {item.actionCode && (
+                                                <div className="mt-2 text-2xl md:text-3xl font-extrabold">
+                                                    {item.actionCode}
+                                                </div>
+                                            )}
+                                            <p className="mt-2 text-sm leading-7 text-black/75">
+                                                استخدم الوسيلة الأسرع للوصول إلى الخدمة أو إدارتها.
+                                            </p>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2">
+                                            {item.actionMethods?.map((method) => (
+                                                <span key={method} className="rounded-full bg-black px-4 py-2 text-xs font-bold text-[#ffcc4e]">
+                                                    {method}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </article>
+        );
+
+        const ServiceSideCard = ({ item }) => (
+            <article id={`service-${item.number}`} className="reveal group scroll-mt-28 overflow-hidden rounded-[32px] bg-white soft-shadow">
+                <div className="relative aspect-[16/9] overflow-hidden bg-[#f6f0df]">
+                    <ServiceImage
+                        src={item.image}
+                        alt={item.title}
+                        title={item.title}
+                        label={item.label}
+                        fit="contain"
+                        position="center center"
+                        backgroundClass="bg-[#f6f0df]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent"></div>
+                    <div className="absolute right-5 top-5 inline-flex rounded-full bg-[#ffcc4e] px-3 py-1 text-xs font-black tracking-[0.16em] text-black">
+                        {item.number}
+                    </div>
+                    <div className="absolute bottom-5 right-5 left-5">
+                        <div className="inline-flex rounded-full border border-white/10 bg-black/55 px-3 py-1 text-xs font-bold text-[#ffcc4e] panel-blur">
+                            {item.category}
+                        </div>
+                    </div>
+                </div>
+                <div className="p-6">
+                    <div className="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 className="text-2xl font-extrabold text-black">{item.title}</h3>
+                            <p className="mt-2 text-sm font-bold text-[#8c6a00]">{item.subtitle}</p>
+                        </div>
+                        <div className="shrink-0 rounded-full bg-black px-3 py-1 text-sm font-extrabold text-[#ffcc4e]">
+                            {item.primaryValue}
+                        </div>
+                    </div>
+                    <p className="mt-4 text-sm leading-7 text-gray-700">{item.description}</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                        {item.features.slice(0, 2).map((feature) => (
+                            <span key={feature} className="rounded-full bg-[#fff5c8] px-3 py-1 text-xs font-bold text-black">
+                                {feature}
+                            </span>
+                        ))}
+                    </div>
+                    {(item.actionCode || item.actionMethods?.length) && (
+                        <div className="mt-5 rounded-[24px] bg-black p-4 text-white">
+                            {item.actionCode && (
+                                <div className="text-sm font-extrabold text-[#ffcc4e]">
+                                    الوصول: {item.actionCode}
+                                </div>
+                            )}
+                            {!!item.actionMethods?.length && (
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    {item.actionMethods.slice(0, 3).map((method) => (
+                                        <span key={method} className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-white/85">
+                                            {method}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </article>
+        );
+
+        const ServicesStage = () => {
+            const featuredService = services.find((item) => item.featured) || services[0];
+            const otherServices = services
+                .filter((item) => item.id !== featuredService.id)
+                .sort((a, b) => b.id - a.id);
+
+            return (
+                <section id="services-stage" className="relative z-10 bg-white py-16 md:py-24">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="reveal">
+                            <h2 className="section-line mt-5 text-3xl md:text-5xl font-extrabold text-black">
+                                آخر الخدمات
+                            </h2>
+                            <p className="mt-8 max-w-3xl text-base md:text-lg leading-8 text-gray-700">
+                                تظهر هنا الخدمات النشطة بشكل مباشر. وعند إضافة خدمات جديدة سنجعل الأحدث تظهر أولاً مع بقاء الخدمة الأبرز في المقدمة.
+                            </p>
+                        </div>
+
+                        <div className="mt-12">
+                            <ServiceHeroCard item={featuredService} />
+                        </div>
+
+                        {otherServices.length > 0 && (
+                            <div className="mt-8 grid gap-8 lg:grid-cols-2">
+                                {otherServices.map((item) => (
+                                    <ServiceSideCard key={item.id} item={item} />
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-black text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center">
+                        <div>
+                            <div className="flex items-center gap-3">
+                                <BrandLogo className="h-14 w-auto" />
+                                <div className="display-font text-2xl font-extrabold uppercase tracking-[0.2em] text-[#ffcc4e]">
+                                    MarketingTeam
+                                </div>
+                            </div>
+                            <p className="mt-4 max-w-xl text-sm leading-7 text-white/68">
+                                صفحة الخدمات ضمن الموقع الرئيسي، مع بانر علوي ومحتوى مهيأ للتحديث والتوسعة لاحقاً.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-3 lg:justify-end">
+                            {navLinks.map((link) => (
+                                <a
+                                    key={link.name}
+                                    href={link.href}
+                                    className={`rounded-full px-5 py-3 text-sm font-bold transition ${link.current ? 'bg-[#ffcc4e] text-black' : 'bg-white/6 text-white hover:bg-[#ffcc4e] hover:text-black'}`}
+                                >
+                                    {link.name}
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="mt-8 border-t border-white/10 pt-6 text-center text-sm text-white/45">
+                        © {new Date().getFullYear()} Marketing Team. جميع الحقوق محفوظة.
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            useEffect(() => {
+                const nodes = Array.from(document.querySelectorAll('.reveal'));
+
+                if (!nodes.length || !('IntersectionObserver' in window)) {
+                    nodes.forEach((node) => node.classList.add('visible'));
+                    return undefined;
+                }
+
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('visible');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.18 }
+                );
+
+                nodes.forEach((node) => observer.observe(node));
+
+                return () => observer.disconnect();
+            }, []);
+
+            return (
+                <div className="min-h-screen overflow-x-hidden">
+                    <Navbar />
+                    <Hero />
+                    <ServicesStage />
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
+        );
+    </script>
+    <script src="site-assistant-data.js"></script>
+    <script src="site-assistant.js"></script>
+</body>
+</html>

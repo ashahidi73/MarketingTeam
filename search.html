@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نتائج البحث - Marketing Team</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800;900&display=swap');
+
+        :root {
+            --brand-yellow: #ffcc4e;
+            --brand-black: #0f0f10;
+            --brand-cream: #fff8de;
+            --brand-soft: #f6ecd1;
+            --panel-shadow: 0 28px 80px rgba(15, 15, 16, 0.12);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            color: var(--brand-black);
+            background:
+                radial-gradient(circle at top right, rgba(255, 204, 78, 0.38), transparent 30%),
+                radial-gradient(circle at bottom left, rgba(255, 204, 78, 0.18), transparent 28%),
+                linear-gradient(180deg, #fffdf6 0%, #fff6d9 44%, #ffe7a2 100%);
+        }
+
+        h1, h2, h3, h4, .display-font {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .soft-panel {
+            box-shadow: var(--panel-shadow);
+        }
+
+        .panel-blur {
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-grid {
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        .section-line {
+            position: relative;
+        }
+
+        .section-line::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -16px;
+            width: 88px;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #f3b62e 0%, #ffcc4e 100%);
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08));
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow:
+                0 28px 60px rgba(0, 0, 0, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(14px);
+        }
+
+        .results-mesh {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 204, 78, 0.18), transparent 22%),
+                radial-gradient(circle at 86% 0%, rgba(15, 15, 16, 0.08), transparent 22%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 248, 222, 0.96));
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useState } = React;
+
+        const Icon = ({ children, className, size = 24, ...props }) => (
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width={size}
+                height={size}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={className}
+                {...props}
+            >
+                {children}
+            </svg>
+        );
+
+        const Menu = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></Icon>;
+        const Search = (props) => <Icon {...props}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></Icon>;
+        const ArrowLeft = (props) => <Icon {...props}><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></Icon>;
+        const Gift = (props) => <Icon {...props}><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></Icon>;
+        const Layers = (props) => <Icon {...props}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></Icon>;
+        const NetworkTower = (props) => <Icon {...props}><path d="M12 4v16" /><path d="m9 20 3-5 3 5" /><path d="M6.5 8.5a8 8 0 0 1 0 7" /><path d="M17.5 8.5a8 8 0 0 0 0 7" /><path d="M3.5 5.5a12 12 0 0 1 0 13" /><path d="M20.5 5.5a12 12 0 0 0 0 13" /></Icon>;
+        const Star = (props) => <Icon {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></Icon>;
+        const ImageIcon = (props) => <Icon {...props}><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.4" /><path d="m21 15-4.5-4.5L8 19" /></Icon>;
+        const VideoIcon = (props) => <Icon {...props}><rect x="3" y="5" width="15" height="14" rx="2" /><path d="m18 10 3-2v8l-3-2Z" /></Icon>;
+        const ShapesIcon = (props) => <Icon {...props}><circle cx="7.5" cy="7.5" r="3.5" /><path d="M14 4h6v6h-6z" /><path d="m9 20 3-5 3 5Z" /></Icon>;
+        const FileText = (props) => <Icon {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M16 13H8" /><path d="M16 17H8" /><path d="M10 9H8" /></Icon>;
+        const Sparkles = (props) => <Icon {...props}><path d="m12 3 1.9 4.8L18.5 10l-4.6 2.2L12 17l-1.9-4.8L5.5 10l4.6-2.2L12 3Z" /><path d="M5 3v4" /><path d="M3 5h4" /><path d="M19 16v5" /><path d="M16.5 18.5h5" /></Icon>;
+
+        const navLinks = [
+            { name: 'الرئيسية', href: 'marketing-team.html' },
+            { name: 'جديد', href: 'offers.html' },
+            { name: 'الخدمات', href: 'services.html' },
+            { name: 'التغطية', href: 'coverage.html' },
+            { name: 'الفعاليات', href: 'events.html' },
+            { name: 'Brand Lab', href: 'brand-lab.html' }
+        ];
+
+        const quickSuggestions = [
+            'مكس 300',
+            'واصل',
+            'Huawei',
+            'YOUApp',
+            'Brand Lab',
+            'Bahij Muna',
+            'الهوية البصرية',
+            'خطة الانتشار'
+        ];
+
+        const searchIndex = [
+            {
+                id: 'page-home',
+                kind: 'page',
+                group: 'الصفحة الرئيسية',
+                pageLabel: 'Marketing Team',
+                title: 'الصفحة الرئيسية لفريق التسويق',
+                subtitle: 'بوابة الأقسام والمقالات والروابط الأساسية',
+                excerpt: 'تجمع الصفحة الرئيسية البانر الرئيسي، جديد التسويق، الخدمات، التغطية، الفعاليات، وBrand Lab ضمن واجهة واحدة.',
+                href: 'marketing-team.html#home',
+                keywords: ['الرئيسية', 'فريق التسويق', 'MarketingTeam', 'الواجهة', 'الأقسام']
+            },
+            {
+                id: 'page-main-offers',
+                kind: 'page',
+                group: 'الصفحة الرئيسية',
+                pageLabel: 'Marketing Team',
+                title: 'جديد التسويق',
+                subtitle: 'قسم العروض في الصفحة الرئيسية',
+                excerpt: 'يعرض القسم أحدث العروض التسويقية الفردية مع وصول سريع إلى تفاصيل كل عرض.',
+                href: 'marketing-team.html#offers',
+                keywords: ['جديد التسويق', 'العروض', 'الصفحة الرئيسية', 'الباقات']
+            },
+            {
+                id: 'page-main-services',
+                kind: 'page',
+                group: 'الصفحة الرئيسية',
+                pageLabel: 'Marketing Team',
+                title: 'الخدمات',
+                subtitle: 'قسم الخدمات في الصفحة الرئيسية',
+                excerpt: 'يعرض القسم أبرز الخدمات الرقمية والخدمات السريعة التي يمكن الوصول إليها مباشرة.',
+                href: 'marketing-team.html#services',
+                keywords: ['الخدمات', 'الصفحة الرئيسية', 'YOUApp', '144', 'واصل']
+            },
+            {
+                id: 'page-main-coverage',
+                kind: 'page',
+                group: 'الصفحة الرئيسية',
+                pageLabel: 'Marketing Team',
+                title: 'أخبار التغطية',
+                subtitle: 'قسم التغطية في الصفحة الرئيسية',
+                excerpt: 'يوفر القسم وصولاً سريعاً إلى مستجدات التغطية والتطوير وأخبار الشبكة.',
+                href: 'marketing-team.html#coverage',
+                keywords: ['التغطية', 'أخبار التغطية', 'الشبكة', 'التجوال']
+            },
+            {
+                id: 'page-main-events',
+                kind: 'page',
+                group: 'الصفحة الرئيسية',
+                pageLabel: 'Marketing Team',
+                title: 'الفعاليات والرعايات',
+                subtitle: 'قسم الفعاليات في الصفحة الرئيسية',
+                excerpt: 'يعرض هذا القسم الفعاليات والرعايات والمشاركات المجتمعية البارزة للشركة.',
+                href: 'marketing-team.html#events',
+                keywords: ['الفعاليات', 'الرعايات', 'البطولة', 'المهرجان', 'المعرض']
+            },
+            {
+                id: 'page-main-brand-lab',
+                kind: 'page',
+                group: 'الصفحة الرئيسية',
+                pageLabel: 'Marketing Team',
+                title: 'Brand Lab',
+                subtitle: 'وصول مباشر إلى الأصول البصرية والمستندات',
+                excerpt: 'يضم Brand Lab مكتبات الصور والفيديو والأيقونات والمستندات والخطوط والشعارات.',
+                href: 'marketing-team.html#brand-lab',
+                keywords: ['Brand Lab', 'الصور', 'الفيديو', 'الأيقونات', 'المستندات', 'الشعارات', 'الخطوط']
+            },
+            {
+                id: 'offer-01',
+                kind: 'offer',
+                group: 'جديد التسويق',
+                pageLabel: 'صفحة جديد التسويق',
+                title: 'راسل كل الشبكات المحلية',
+                subtitle: 'باقة مكس 300',
+                excerpt: '300 دقيقة داخل الشبكة و300 رسالة لكل الشبكات المحلية و300 ميجابايت إنترنت وصلاحية 30 يوماً بسعر 1250 ريال.',
+                href: 'offers.html#offer-01',
+                keywords: ['مكس 300', '300 دقيقة', '300 رسالة', '300 ميجابايت', '#300*551*', '1250 ريال', 'دقائق', 'رسائل', 'إنترنت']
+            },
+            {
+                id: 'offer-02',
+                kind: 'offer',
+                group: 'جديد التسويق',
+                pageLabel: 'صفحة جديد التسويق',
+                title: 'راسل أكثر مع باقة 1000 رسالة',
+                subtitle: '1000 رسالة لكل الشبكات المحلية',
+                excerpt: 'تمنحك الباقة 1000 رسالة لكل الشبكات المحلية بصلاحية 30 يوماً وبسعر 1210 ريال شامل الضريبة.',
+                href: 'offers.html#offer-02',
+                keywords: ['1000 رسالة', 'رسائل', '#2*551*', '1210 ريال', 'كل الشبكات المحلية']
+            },
+            {
+                id: 'offer-03',
+                kind: 'offer',
+                group: 'جديد التسويق',
+                pageLabel: 'صفحة جديد التسويق',
+                title: 'راسل كل الشبكات المحلية',
+                subtitle: 'باقة مكس 600',
+                excerpt: '600 دقيقة داخل الشبكة و600 رسالة لكل الشبكات المحلية و600 ميجابايت إنترنت وصلاحية 30 يوماً بسعر 2420 ريال.',
+                href: 'offers.html#offer-03',
+                keywords: ['مكس 600', '600 دقيقة', '600 رسالة', '600 ميجابايت', '#600*551*', '2420 ريال']
+            },
+            {
+                id: 'offer-04',
+                kind: 'offer',
+                group: 'جديد التسويق',
+                pageLabel: 'صفحة جديد التسويق',
+                title: 'وفر فورجي 9 جيجا',
+                subtitle: 'قسمنا لك احتياجك اليومي بذكاء وتوفير',
+                excerpt: '5 جيجا فورجي للاستخدام اليومي و4 جيجا فورجي من 2 ليلاً حتى 11 صباحاً وصلاحية 30 يوماً بسعر 3485 ريال.',
+                href: 'offers.html#offer-04',
+                keywords: ['9 جيجا', 'فورجي', '5 جيجا', '4 جيجا', '#42*551*', '3485 ريال', 'YOUApp']
+            },
+            {
+                id: 'service-01',
+                kind: 'service',
+                group: 'الخدمات',
+                pageLabel: 'صفحة الخدمات',
+                title: 'الرمز السحري بين يديك',
+                subtitle: 'تعرف على أرصدتك وباقاتك',
+                excerpt: 'استخدم الرمز #144* للاستعلام المجاني عن الرصيد المتبقي وصلاحية الباقات مباشرة من الهاتف.',
+                href: 'services.html#service-01',
+                keywords: ['144', '#144*', 'الرصيد', 'الباقات', 'استعلام', 'مجاني']
+            },
+            {
+                id: 'service-02',
+                kind: 'service',
+                group: 'الخدمات',
+                pageLabel: 'صفحة الخدمات',
+                title: 'تحكم في تطبيق YOU',
+                subtitle: 'لأنه عالمك الرقمي',
+                excerpt: 'يمكنك التطبيق من إدارة الباقات وتسديد الفواتير ومتابعة الأرصدة وتحويل الرصيد والخدمات الإضافية.',
+                href: 'services.html#service-02',
+                keywords: ['YOUApp', 'التطبيق', 'الفواتير', 'الأرصدة', 'تحويل الرصيد', 'إدارة الباقات']
+            },
+            {
+                id: 'service-03',
+                kind: 'service',
+                group: 'الخدمات',
+                pageLabel: 'صفحة الخدمات',
+                title: 'خدمة واصل',
+                subtitle: 'من #YOU خدمة واصل',
+                excerpt: 'خدمة تمنح مشتركي الدفع المسبق مبلغ 100 ريال بدون رسوم إضافية ويخصم عند أول تعبئة للرصيد.',
+                href: 'services.html#service-03',
+                keywords: ['واصل', '#202*', 'واصل1', '111', '100 ريال', 'الدفع المسبق']
+            },
+            {
+                id: 'service-04',
+                kind: 'service',
+                group: 'الخدمات',
+                pageLabel: 'صفحة الخدمات',
+                title: 'طمنهم عليك أثناء التجوال',
+                subtitle: 'بالرسائل القصيرة حول العالم',
+                excerpt: 'خدمة لمشتركي الفوترة تتيح استقبال الرسائل مجاناً حول العالم مع تعرفة إرسال واضحة أثناء التجوال.',
+                href: 'services.html#service-04',
+                keywords: ['طمنهم عليك', 'التجوال', 'roaming', 'الرسائل القصيرة', 'حول العالم', 'الإمارات', '100 ريال', '150 ريال', '230 ريال', 'roaming@you.com.ye', 'الفوترة']
+            },
+            {
+                id: 'coverage-01',
+                kind: 'coverage',
+                group: 'التغطية',
+                pageLabel: 'صفحة التغطية',
+                title: 'تدشين محطة اتصالات جديدة متكاملة',
+                subtitle: 'محافظة الحديدة - المنصورية',
+                excerpt: 'تدشين محطة جديدة لخدمات 4G و2G في عزلة المناصرة دير أدهم ضمن جهود تعزيز التغطية وتحسين جودة الخدمة.',
+                href: 'coverage.html#coverage-01',
+                keywords: ['الحديدة', 'المنصورية', 'المناصرة', 'دير أدهم', '4G', '2G', 'محطة جديدة']
+            },
+            {
+                id: 'coverage-02',
+                kind: 'coverage',
+                group: 'التغطية',
+                pageLabel: 'صفحة التغطية',
+                title: 'تدشين محطة اتصالات جديدة متكاملة',
+                subtitle: 'محافظة ريمة - الجعفرية',
+                excerpt: 'خبر توسعة تغطية في عزلة اليمانية بمديرية الجعفرية لتعزيز جودة خدمات الاتصالات والإنترنت.',
+                href: 'coverage.html#coverage-02',
+                keywords: ['ريمة', 'الجعفرية', 'اليمانية', 'محطة متكاملة', 'توسعة تغطية']
+            },
+            {
+                id: 'coverage-03',
+                kind: 'coverage',
+                group: 'التغطية',
+                pageLabel: 'صفحة التغطية',
+                title: 'تنفيذ أعمال السواب إلى تقنية Huawei',
+                subtitle: 'تحديث محطات في عدة محافظات',
+                excerpt: 'أعمال تطوير ورفع كفاءة الشبكة في إب والضالع وذمار وحجة باستخدام تقنية Huawei المتقدمة.',
+                href: 'coverage.html#coverage-03',
+                keywords: ['Huawei', 'إب', 'المخادر', 'سنفان', 'الضالع', 'دمت عمار', 'ذمار', 'الكوماني', 'قرن وصاب', 'حجة', 'شفر']
+            },
+            {
+                id: 'event-01',
+                kind: 'event',
+                group: 'الفعاليات',
+                pageLabel: 'صفحة الفعاليات',
+                title: 'مهرجان العيد وإعادة افتتاح فندق البستان',
+                subtitle: 'برعاية ذهبية من شركة YOU',
+                excerpt: 'مهرجان عيد الفطر 1447هـ كان مناسبة لإعادة افتتاح فندق البستان مع فعاليات ومسابقات وجوائز متنوعة.',
+                href: 'events.html#event-01',
+                keywords: ['فندق البستان', 'عيد الفطر', 'رعاية ذهبية', 'المهرجان', 'جوائز', 'فعاليات']
+            },
+            {
+                id: 'event-02',
+                kind: 'event',
+                group: 'الفعاليات',
+                pageLabel: 'صفحة الفعاليات',
+                title: 'اختتام معرض ومنتدى بروج التقني الأول',
+                subtitle: 'SMART-EX 2025',
+                excerpt: 'اختتام المعرض والمنتدى التقني الأول في صنعاء بمشاركة واسعة و40 ورقة عمل ورعاية ذهبية من YOU.',
+                href: 'events.html#event-02',
+                keywords: ['SMART-EX', 'SMART EX', '2025', 'صنعاء', '10-13 أغسطس', '40 ورقة عمل', 'منتدى تقني']
+            },
+            {
+                id: 'event-03',
+                kind: 'event',
+                group: 'الفعاليات',
+                pageLabel: 'صفحة الفعاليات',
+                title: 'اختتام بطولة يو الأولى المفتوحة للبادل',
+                subtitle: 'دعم رياضي يرسخ حضور العلامة',
+                excerpt: 'بطولة رياضية أقيمت خلال الفترة من 23 حتى 28 فبراير بهدف نشر اللعبة وضمان استمراريتها.',
+                href: 'events.html#event-03',
+                keywords: ['بادل', 'PADEL', '23-28 فبراير', 'الاتحاد', 'بطولة يو', 'دعم رياضي']
+            },
+            {
+                id: 'brand-lab-main',
+                kind: 'brand',
+                group: 'Brand Lab',
+                pageLabel: 'الصفحة الرئيسية لـ Brand Lab',
+                title: 'Brand Lab',
+                subtitle: 'المكتبة المركزية للأصول البصرية',
+                excerpt: 'صفحة تجمع الوصول إلى مكتبات الصور والفيديو والأيقونات، إضافة إلى المستندات والشعارات والخطوط الرسمية.',
+                href: 'brand-lab.html',
+                keywords: ['Brand Lab', 'مكتبة', 'صور', 'فيديو', 'أيقونات', 'مستندات', 'خطوط', 'شعارات']
+            },
+            {
+                id: 'brand-photos',
+                kind: 'brand',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة الصور',
+                title: 'مكتبة الصور',
+                subtitle: 'صور للاستخدام في العروض التقديمية',
+                excerpt: 'معرض صور مستقل يتيح استعراض الصور على شكل thumbnails واستخدامها في العروض التقديمية والمواد البصرية.',
+                href: 'brand-photos.html',
+                keywords: ['الصور', 'PhotoBrand', 'thumbnails', 'معرض صور', 'العروض التقديمية']
+            },
+            {
+                id: 'brand-videos',
+                kind: 'brand',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة الفيديو',
+                title: 'مكتبة الفيديو',
+                subtitle: 'مقاطع جاهزة للعرض والتحميل',
+                excerpt: 'صفحة مستقلة للفيديوهات تتيح استعراض المقاطع على شكل بطاقات مع خيارات الشاشة الكاملة والتحميل.',
+                href: 'brand-videos.html',
+                keywords: ['الفيديو', 'BrandVideo', 'شاشة كاملة', 'تحميل', 'مقاطع']
+            },
+            {
+                id: 'brand-icons',
+                kind: 'brand',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة الأيقونات',
+                title: 'مكتبة الأيقونات',
+                subtitle: 'أيقونات صغيرة وكثيفة لبيئة العمل',
+                excerpt: 'صفحة مستقلة تضم مجموعة كبيرة من الأيقونات المناسبة للعروض التقديمية والبيئة المكتبية.',
+                href: 'brand-icons.html',
+                keywords: ['الأيقونات', 'BrandIcons', 'icons', 'بيئة العمل', 'العروض']
+            },
+            {
+                id: 'brand-documents',
+                kind: 'document',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة المستندات',
+                title: 'المستندات والخطوط والشعارات',
+                subtitle: 'القسم السفلي داخل Brand Lab',
+                excerpt: 'يضم هذا القسم ملف Powerpoint الرسمي، الخطوط العربية والإنجليزية، وأحجام الشعار المختلفة.',
+                href: 'brand-lab.html#documents-library',
+                keywords: ['المستندات', 'الخطوط', 'الشعارات', 'Powerpoint', 'Bahij Muna', 'Helvetica']
+            },
+            {
+                id: 'brand-powerpoint',
+                kind: 'document',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة المستندات',
+                title: 'Powerpoint',
+                subtitle: 'ملف العرض التقديمي الرسمي',
+                excerpt: 'الملف الرسمي الجاهز للاستخدام الداخلي والخارجي ضمن مكتبة المستندات.',
+                href: 'brand-lab.html#documents-library',
+                keywords: ['Powerpoint', 'PPTX', 'العرض التقديمي', 'Docs']
+            },
+            {
+                id: 'brand-font-ar',
+                kind: 'document',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة الخطوط',
+                title: 'Bahij Muna',
+                subtitle: 'الخط العربي الرسمي',
+                excerpt: 'يتوفر الخط العربي الرسمي بأوزان Black وBold وRegular للاستخدام في المواد البصرية والتحريرية.',
+                href: 'brand-lab.html#documents-library',
+                keywords: ['Bahij Muna', 'Bahij_Muna-Black', 'Bahij_Muna-Bold', 'Bahij_Muna-Regular', 'الخط العربي']
+            },
+            {
+                id: 'brand-font-en',
+                kind: 'document',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة الخطوط',
+                title: 'Helvetica Compressed',
+                subtitle: 'الخط الإنجليزي الرسمي',
+                excerpt: 'الخط الإنجليزي المعتمد للعناوين المختصرة والعروض والمستندات الرسمية.',
+                href: 'brand-lab.html#documents-library',
+                keywords: ['Helvetica', 'helvetica-compressed-5871d14b6903a', 'الخط الإنجليزي']
+            },
+            {
+                id: 'brand-logo-large',
+                kind: 'document',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة الشعارات',
+                title: 'الشعار الكبير',
+                subtitle: 'نسختان رئيسيتان بحجم كبير',
+                excerpt: 'يشمل القسم نسختين كبيرتين للشعار مناسبـتين للأغلفة والعناصر الرئيسية والواجهات البصرية.',
+                href: 'brand-lab.html#documents-library',
+                keywords: ['الشعار الكبير', 'logo-roundedLarge', 'logoLarge', 'logo']
+            },
+            {
+                id: 'brand-logo-medium',
+                kind: 'document',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة الشعارات',
+                title: 'الشعار المتوسط',
+                subtitle: 'نسختان متوسطتا الحجم',
+                excerpt: 'نسخ متوسطة مناسبة للعروض التقديمية والمرفقات اليومية.',
+                href: 'brand-lab.html#documents-library',
+                keywords: ['الشعار المتوسط', 'logo-roundedMedium', 'logoMedium', 'logo']
+            },
+            {
+                id: 'brand-logo-small',
+                kind: 'document',
+                group: 'Brand Lab',
+                pageLabel: 'مكتبة الشعارات',
+                title: 'الشعار الصغير',
+                subtitle: 'نسختان صغيرتان للاستخدامات الدقيقة',
+                excerpt: 'نسخ صغيرة مناسبة للتذييلات والعناصر الثانوية والاستخدامات الدقيقة.',
+                href: 'brand-lab.html#documents-library',
+                keywords: ['الشعار الصغير', 'logo-roundedSmall', 'logoSmall', 'logo']
+            },
+            {
+                id: 'article-strategy-main',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'الاستراتيجيات التسويقية في YOU',
+                subtitle: 'بين التحول الرقمي وقوة الحضور الذكي',
+                excerpt: 'مقال تحليلي يشرح كيف تمزج YOU بين التحول الرقمي والحضور الذكي والهوية الموحدة لبناء تأثير أقوى.',
+                href: 'you-marketing-strategies.html',
+                keywords: ['الاستراتيجيات التسويقية', 'YOU', 'التحول الرقمي', 'الحضور الذكي', 'الهوية']
+            },
+            {
+                id: 'article-strategy-digital',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'التحول الرقمي كمنهج عمل',
+                subtitle: 'منهج متكامل لإدارة العلاقة مع الجمهور',
+                excerpt: 'يركز هذا المحور على التحول الرقمي كفلسفة لإدارة العلاقة مع العملاء عبر الخدمات والمنصات والمحتوى التفاعلي.',
+                href: 'you-marketing-strategies.html#digital-transformation',
+                keywords: ['التحول الرقمي', 'منهج عمل', 'الخدمات الإلكترونية', 'الجمهور']
+            },
+            {
+                id: 'article-strategy-social',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'الإعلان عبر التواصل الاجتماعي',
+                subtitle: 'محتوى بصري ورسائل مختصرة',
+                excerpt: 'يعرض هذا القسم دور المحتوى البصري والحملات التفاعلية والهوية المحلية في بناء حضور مؤثر على الشبكات الاجتماعية.',
+                href: 'you-marketing-strategies.html#social-media',
+                keywords: ['التواصل الاجتماعي', 'المحتوى البصري', 'الحملات التفاعلية', 'الهوية اليمنية']
+            },
+            {
+                id: 'article-strategy-presence',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'الحضور الذكي وصناعة التأثير',
+                subtitle: 'الظهور في المكان والوقت المناسب',
+                excerpt: 'شرح لفكرة الحضور الذكي باعتباره ظهوراً محسوباً ومدروساً في المنصة والتوقيت والسياق الأنسب.',
+                href: 'you-marketing-strategies.html#smart-presence',
+                keywords: ['الحضور الذكي', 'صناعة التأثير', 'الرعايات', 'الفعاليات', 'الحملات الرقمية']
+            },
+            {
+                id: 'article-strategy-balance',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'الترويج المتوازن',
+                subtitle: 'بين الرسالة التجارية والصورة الذهنية',
+                excerpt: 'يعرض هذا المحور كيف يتم المزج بين الرسائل التجارية والمحتوى التوعوي والحملات المجتمعية دون تشبع إعلاني.',
+                href: 'you-marketing-strategies.html#balanced-promotion',
+                keywords: ['الترويج المتوازن', 'الصورة الذهنية', 'المحتوى التوعوي', 'الحملات المجتمعية']
+            },
+            {
+                id: 'article-strategy-identity',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'توحيد الهوية البصرية',
+                subtitle: 'تماسك بصري يعزز التذكر',
+                excerpt: 'يتناول هذا القسم دور الشعار والأسلوب البصري ولغة الرسائل وتجربة المستخدم في بناء هوية موحدة.',
+                href: 'you-marketing-strategies.html#visual-identity',
+                keywords: ['الهوية البصرية', 'الشعار', 'أسلوب التصاميم', 'لغة الرسائل']
+            },
+            {
+                id: 'article-strategy-brand',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'قوة حضور العلامة التجارية',
+                subtitle: 'رسوخ في الوعي العام',
+                excerpt: 'يوضح هذا المحور كيف تبني العلامة حضوراً يحمل الحداثة والطموح والقرب من المستخدم.',
+                href: 'you-marketing-strategies.html#brand-strength',
+                keywords: ['العلامة التجارية', 'الوعي العام', 'الحداثة', 'الطموح']
+            },
+            {
+                id: 'article-strategy-competition',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'حمى التنافس في سوق الاتصالات',
+                subtitle: 'الصورة الذهنية والمعركة المستقبلية',
+                excerpt: 'يناقش هذا القسم أثر المنافسة المتسارعة وضرورة الابتكار وتحسين الجودة البصرية والخطاب الإعلامي.',
+                href: 'you-marketing-strategies.html#competition',
+                keywords: ['التنافس', 'سوق الاتصالات', 'الابتكار', 'الجودة البصرية', 'الصورة الذهنية']
+            },
+            {
+                id: 'article-strategy-future',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الاستراتيجيات التسويقية',
+                title: 'رؤية مستقبلية',
+                subtitle: 'ذكاء رقمي ومحتوى إبداعي',
+                excerpt: 'يقدم هذا المحور رؤية مرتبطة بتحليل سلوك المستخدم، والمحتوى الإبداعي، والحملات المخصصة لكل شريحة.',
+                href: 'you-marketing-strategies.html#future-vision',
+                keywords: ['رؤية مستقبلية', 'الذكاء الرقمي', 'سلوك المستخدم', 'الحملات المخصصة']
+            },
+            {
+                id: 'article-channels-main',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال القنوات التسويقية',
+                title: 'القنوات التسويقية وخطة الانتشار',
+                subtitle: 'القنوات التقليدية والحديثة ضمن خطة واحدة',
+                excerpt: 'مقال يشرح كيف تتكامل القنوات التسويقية مع خطة الانتشار للوصول إلى الجمهور المناسب في الوقت المناسب.',
+                href: 'marketing-channels-plan.html',
+                keywords: ['القنوات التسويقية', 'خطة الانتشار', 'الانتشار', 'الجمهور المستهدف']
+            },
+            {
+                id: 'article-channels-traditional',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال القنوات التسويقية',
+                title: 'القنوات التسويقية التقليدية',
+                subtitle: 'تلفزيون وإذاعة وصحف ولوحات',
+                excerpt: 'يوضح هذا القسم أهمية القنوات التقليدية مثل التلفزيون والإذاعة واللوحات الخارجية والرعاية والفعاليات.',
+                href: 'marketing-channels-plan.html#traditional-channels',
+                keywords: ['التقليدية', 'التلفزيون', 'الإذاعة', 'الصحف', 'اللوحات الإعلانية', 'المطبوعات']
+            },
+            {
+                id: 'article-channels-modern',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال القنوات التسويقية',
+                title: 'القنوات التسويقية الحديثة',
+                subtitle: 'منصات رقمية مرنة وقابلة للقياس',
+                excerpt: 'يتناول هذا المحور منصات التواصل ومحركات البحث والمحتوى والبريد الإلكتروني والمؤثرين والإعلانات المدفوعة.',
+                href: 'marketing-channels-plan.html#modern-channels',
+                keywords: ['الحديثة', 'منصات التواصل', 'محركات البحث', 'التسويق بالمحتوى', 'المؤثرين', 'الإعلانات الرقمية']
+            },
+            {
+                id: 'article-channels-fit',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال القنوات التسويقية',
+                title: 'اختلاف الرسالة تبعاً للقناة',
+                subtitle: 'لكل منصة أسلوبها',
+                excerpt: 'يشرح هذا القسم لماذا لا تصلح الرسالة نفسها لكل قناة، وكيف يجب تكييف الخطاب مع طبيعة المنصة والجمهور.',
+                href: 'marketing-channels-plan.html#message-fit',
+                keywords: ['اختلاف الرسالة', 'القناة', 'التلفزيون', 'وسائل التواصل', 'البريد الإلكتروني']
+            },
+            {
+                id: 'article-channels-diversity',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال القنوات التسويقية',
+                title: 'تنوع القنوات وتأثيرها',
+                subtitle: 'تكرار الظهور وصناعة الثقة',
+                excerpt: 'محور يشرح كيف يعزز تنوع القنوات فرص الوصول والتذكر ويقلل الاعتماد على وسيلة واحدة.',
+                href: 'marketing-channels-plan.html#channel-diversity',
+                keywords: ['تنوع القنوات', 'التأثير', 'الثقة', 'تكرار الظهور']
+            },
+            {
+                id: 'article-channels-plan',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال القنوات التسويقية',
+                title: 'خطة الانتشار',
+                subtitle: 'خارطة الطريق للوصول التسويقي',
+                excerpt: 'يشمل هذا القسم تحديد الأهداف والجمهور والقنوات والميزانيات والتوزيع الزمني والجغرافي وقياس الأداء.',
+                href: 'marketing-channels-plan.html#distribution-plan',
+                keywords: ['خطة الانتشار', 'الأهداف التسويقية', 'الجمهور المستهدف', 'الميزانيات', 'قياس الأداء']
+            },
+            {
+                id: 'article-channels-success',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال القنوات التسويقية',
+                title: 'عوامل نجاح الانتشار',
+                subtitle: 'هوية واضحة ومحتوى مناسب وتوقيت أدق',
+                excerpt: 'يسلط هذا القسم الضوء على الهوية البصرية وتوحيد الرسائل وفهم الجمهور والتوقيت والاستمرارية والقياس.',
+                href: 'marketing-channels-plan.html#success-factors',
+                keywords: ['عوامل النجاح', 'وضوح الهوية', 'توحيد الرسائل', 'التوقيت', 'الاستمرارية']
+            },
+            {
+                id: 'article-channels-challenges',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال القنوات التسويقية',
+                title: 'تحديات الانتشار',
+                subtitle: 'المنافسة والتشبع والخوارزميات',
+                excerpt: 'يتناول هذا المحور التحديات مثل شدة المنافسة والتشبع الإعلاني وتغير خوارزميات المنصات وارتفاع التكاليف.',
+                href: 'marketing-channels-plan.html#distribution-challenges',
+                keywords: ['تحديات الانتشار', 'المنافسة', 'التشبع الإعلاني', 'الخوارزميات', 'تكاليف الإعلانات']
+            },
+            {
+                id: 'article-message-main',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'عوامل نجاح الرسالة التسويقية',
+                subtitle: 'على ضوء تجارب شركات الاتصالات العالمية',
+                excerpt: 'مقال يشرح عناصر نجاح الرسالة التسويقية من الوضوح والتأثير العاطفي حتى الهوية البصرية والاستمرارية.',
+                href: 'marketing-message-success.html',
+                keywords: ['الرسالة التسويقية', 'شركات الاتصالات العالمية', 'الوضوح', 'التأثير العاطفي']
+            },
+            {
+                id: 'article-message-clarity',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'وضوح الرسالة وبساطتها',
+                subtitle: 'رسالة مفهومة وسهلة الحفظ',
+                excerpt: 'قسم يوضح أهمية البساطة والتركيز على فكرة رئيسية واحدة داخل الإعلان لرفع قابلية التذكر.',
+                href: 'marketing-message-success.html#clarity',
+                keywords: ['وضوح الرسالة', 'بساطة', 'فكرة رئيسية', 'الإعلان']
+            },
+            {
+                id: 'article-message-emotion',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'التأثير العاطفي',
+                subtitle: 'مخاطبة المشاعر قبل الأرقام',
+                excerpt: 'يعرض هذا المحور كيف ترتبط الرسائل الناجحة بالتواصل الأسري والطموح والنجاح والأمان والقرب.',
+                href: 'marketing-message-success.html#emotional-impact',
+                keywords: ['التأثير العاطفي', 'التواصل الأسري', 'الطموح', 'الأمان', 'القرب']
+            },
+            {
+                id: 'article-message-consistency',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'توحيد الرسالة عبر جميع القنوات',
+                subtitle: 'اتساق الفكرة والنبرة والهوية',
+                excerpt: 'يتناول هذا القسم أثر الاتساق بين التلفزيون والمنصات الرقمية وخدمة العملاء والفروع في ترسيخ صورة العلامة.',
+                href: 'marketing-message-success.html#consistency',
+                keywords: ['توحيد الرسالة', 'القنوات', 'الهوية البصرية', 'الاتصالات التسويقية المتكاملة']
+            },
+            {
+                id: 'article-message-audience',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'فهم الجمهور المستهدف',
+                subtitle: 'تحليل الاهتمامات والسلوك',
+                excerpt: 'يشرح هذا المحور كيف يرتبط نجاح الرسالة بفهم الشباب والعائلات وأنماط الاستخدام المختلفة.',
+                href: 'marketing-message-success.html#audience-understanding',
+                keywords: ['الجمهور المستهدف', 'الشباب', 'العائلات', 'سلوك العملاء']
+            },
+            {
+                id: 'article-message-credibility',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'المصداقية والشفافية',
+                subtitle: 'بناء الثقة لا المبالغة',
+                excerpt: 'يتناول هذا القسم أثر الوضوح في الأسعار والشروط وتجنب الوعود غير الواقعية في الحفاظ على الثقة.',
+                href: 'marketing-message-success.html#credibility',
+                keywords: ['المصداقية', 'الشفافية', 'الثقة', 'الأسعار', 'الشروط']
+            },
+            {
+                id: 'article-message-visual',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'قوة الهوية البصرية',
+                subtitle: 'الألوان والخطوط وطريقة ظهور الشعار',
+                excerpt: 'يركز هذا المحور على الصورة لا الكلمات فقط، من خلال الألوان والخطوط والتصوير والموسيقى والمؤثرات.',
+                href: 'marketing-message-success.html#visual-identity',
+                keywords: ['الهوية البصرية', 'الألوان', 'الخطوط', 'أسلوب التصوير', 'الشعار']
+            },
+            {
+                id: 'article-message-timing',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'اختيار التوقيت المناسب',
+                subtitle: 'الرسالة القوية تحتاج لحظة مناسبة',
+                excerpt: 'يتناول هذا القسم ربط الحملات بالأعياد والمناسبات الوطنية والبطولات والمواسم وإطلاق التقنيات.',
+                href: 'marketing-message-success.html#timing',
+                keywords: ['التوقيت المناسب', 'الأعياد', 'المناسبات الوطنية', 'البطولات الرياضية', 'مواسم السفر']
+            },
+            {
+                id: 'article-message-share',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'القابلية للمشاركة والانتشار',
+                subtitle: 'الفكرة الذكية تعيش أكثر',
+                excerpt: 'يوضح هذا المحور دور الإبداع البصري والطابع الإنساني وعنصر المفاجأة في زيادة احتمالية إعادة النشر.',
+                href: 'marketing-message-success.html#shareability',
+                keywords: ['القابلية للمشاركة', 'الانتشار', 'الإبداع البصري', 'عنصر المفاجأة']
+            },
+            {
+                id: 'article-message-value',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'التركيز على القيمة وليس الخدمة فقط',
+                subtitle: 'ما الذي تضيفه الخدمة لحياة العميل',
+                excerpt: 'يشدد هذا القسم على إبراز القيمة العملية للخدمة في العمل والتعلم والتواصل وتحقيق الأهداف.',
+                href: 'marketing-message-success.html#value-focus',
+                keywords: ['القيمة', 'الخدمة', 'العميل', 'العمل', 'التعلم', 'التواصل']
+            },
+            {
+                id: 'article-message-continuity',
+                kind: 'article',
+                group: 'المقالات',
+                pageLabel: 'مقال الرسالة التسويقية',
+                title: 'الاستمرارية وبناء الصورة الذهنية',
+                subtitle: 'التراكم أهم من الحملة الواحدة',
+                excerpt: 'محور يشرح كيف تبني الرسائل المتناسقة حضوراً دائماً وصورة ذهنية ثابتة رغم شدة المنافسة.',
+                href: 'marketing-message-success.html#continuity',
+                keywords: ['الاستمرارية', 'الصورة الذهنية', 'نبرة موحدة', 'قيم واضحة', 'فلسفة تسويقية']
+            }
+        ];
+
+        const kindMeta = {
+            page: { label: 'صفحة', icon: Layers },
+            offer: { label: 'عرض', icon: Gift },
+            service: { label: 'خدمة', icon: Layers },
+            coverage: { label: 'تغطية', icon: NetworkTower },
+            event: { label: 'فعالية', icon: Star },
+            brand: { label: 'مكتبة', icon: ImageIcon },
+            document: { label: 'مستند', icon: FileText },
+            article: { label: 'مقال', icon: Sparkles }
+        };
+
+        const assetSrc = (path) => encodeURI(path);
+        const sharedLogoSrc = 'Offers Photos/company-logo.jpg';
+
+        const BrandLogo = ({ className = 'h-12 w-auto', alt = 'شعار الشركة' }) => (
+            <img
+                src={assetSrc(sharedLogoSrc)}
+                alt={alt}
+                loading="lazy"
+                className={`block object-contain ${className}`}
+            />
+        );
+
+        const normalizeSearchText = (value = '') => value
+            .toLowerCase()
+            .normalize('NFKD')
+            .replace(/[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED]/g, '')
+            .replace(/[أإآ]/g, 'ا')
+            .replace(/ؤ/g, 'و')
+            .replace(/ئ/g, 'ي')
+            .replace(/ى/g, 'ي')
+            .replace(/ة/g, 'ه')
+            .replace(/[^a-z0-9\u0600-\u06ff\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        const getSearchableText = (item) => normalizeSearchText([
+            item.title,
+            item.subtitle,
+            item.excerpt,
+            item.group,
+            item.pageLabel,
+            ...(item.keywords || [])
+        ].join(' '));
+
+        const buildSearchResults = (query) => {
+            const normalizedQuery = normalizeSearchText(query);
+            if (!normalizedQuery) return [];
+
+            const terms = normalizedQuery.split(' ').filter(Boolean);
+
+            return searchIndex
+                .map((item) => {
+                    const searchableText = getSearchableText(item);
+                    const titleText = normalizeSearchText(item.title);
+                    const subtitleText = normalizeSearchText(item.subtitle || '');
+                    const keywordsText = normalizeSearchText((item.keywords || []).join(' '));
+                    const excerptText = normalizeSearchText(item.excerpt || '');
+                    const metaText = normalizeSearchText(`${item.group || ''} ${item.pageLabel || ''}`);
+                    const phraseMatch = searchableText.includes(normalizedQuery);
+                    const allTermsMatch = terms.every((term) => searchableText.includes(term));
+                    const titleTermMatch = terms.some((term) => titleText.includes(term) || keywordsText.includes(term));
+
+                    if (!phraseMatch && !allTermsMatch && !titleTermMatch) {
+                        return null;
+                    }
+
+                    let score = 0;
+
+                    if (titleText.includes(normalizedQuery)) score += 80;
+                    if (subtitleText.includes(normalizedQuery)) score += 50;
+                    if (keywordsText.includes(normalizedQuery)) score += 42;
+                    if (excerptText.includes(normalizedQuery)) score += 28;
+                    if (metaText.includes(normalizedQuery)) score += 20;
+                    if (phraseMatch) score += 18;
+                    if (allTermsMatch) score += 26;
+
+                    terms.forEach((term) => {
+                        if (titleText.includes(term)) score += 18;
+                        if (subtitleText.includes(term)) score += 12;
+                        if (keywordsText.includes(term)) score += 10;
+                        if (excerptText.includes(term)) score += 6;
+                    });
+
+                    return { ...item, score };
+                })
+                .filter(Boolean)
+                .sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, 'ar'));
+        };
+
+        const SearchForm = ({ initialQuery = '', fullWidth = false, onSearch }) => {
+            const [value, setValue] = useState(initialQuery);
+
+            useEffect(() => {
+                setValue(initialQuery);
+            }, [initialQuery]);
+
+            const handleSubmit = (event) => {
+                event.preventDefault();
+                onSearch?.(value);
+            };
+
+            return (
+                <form onSubmit={handleSubmit} className={`flex items-center gap-2 ${fullWidth ? 'w-full' : ''}`}>
+                    <span className="sr-only">بحث</span>
+                    <input
+                        type="search"
+                        value={value}
+                        onChange={(event) => setValue(event.target.value)}
+                        dir="rtl"
+                        lang="ar"
+                        placeholder="ابحث في كل صفحات الموقع"
+                        className={`${fullWidth ? 'w-full py-3' : 'w-64 py-2.5'} rounded-full border border-white/15 bg-white px-5 text-right text-sm text-black placeholder:text-black/45 outline-none transition focus:border-[#ffcc4e]`}
+                    />
+                    <button
+                        type="submit"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                        aria-label="تنفيذ البحث"
+                    >
+                        <Search size={18} />
+                    </button>
+                </form>
+            );
+        };
+
+        const Navbar = ({ query, onSearch }) => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            return (
+                <header className="sticky top-0 z-50">
+                    <nav className="border-b border-white/10 bg-black/90 text-white backdrop-blur-xl">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex min-h-[84px] items-center justify-between gap-4 py-4">
+                                <a href="marketing-team.html" className="flex items-center gap-3 shrink-0">
+                                    <BrandLogo />
+                                    <div>
+                                        <div className="display-font text-xl font-extrabold uppercase tracking-[0.22em]">
+                                            MarketingTeam
+                                        </div>
+                                        <div className="text-xs text-white/55">صفحة نتائج البحث</div>
+                                    </div>
+                                </a>
+
+                                <div className="hidden lg:flex items-center gap-7">
+                                    {navLinks.map((link) => (
+                                        <a
+                                            key={link.name}
+                                            href={link.href}
+                                            className="text-sm font-bold text-white/82 transition-colors hover:text-[#ffcc4e]"
+                                        >
+                                            {link.name}
+                                        </a>
+                                    ))}
+                                </div>
+
+                                <div className="hidden md:flex items-center gap-3">
+                                    <SearchForm initialQuery={query} onSearch={onSearch} />
+                                    <button
+                                        type="button"
+                                        className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                        onClick={() => setIsOpen((value) => !value)}
+                                        aria-expanded={isOpen}
+                                        aria-controls="mobile-menu"
+                                        aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                                    >
+                                        {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                    </button>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                    onClick={() => setIsOpen((value) => !value)}
+                                    aria-expanded={isOpen}
+                                    aria-controls="mobile-menu"
+                                    aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                                >
+                                    {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {isOpen && (
+                            <div id="mobile-menu" className="border-t border-white/10 lg:hidden">
+                                <div className="max-w-7xl mx-auto px-4 pb-5 pt-4">
+                                    <div className="mb-4 md:hidden">
+                                        <SearchForm initialQuery={query} fullWidth={true} onSearch={(value) => {
+                                            onSearch(value);
+                                            setIsOpen(false);
+                                        }} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        {navLinks.map((link) => (
+                                            <a
+                                                key={link.name}
+                                                href={link.href}
+                                                className="rounded-2xl bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:bg-[#ffcc4e] hover:text-black"
+                                                onClick={() => setIsOpen(false)}
+                                            >
+                                                {link.name}
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </nav>
+                </header>
+            );
+        };
+
+        const SearchHero = ({ query, resultsCount, onSearch }) => (
+            <section className="relative overflow-hidden bg-black text-white hero-grid">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,204,78,0.26),transparent_28%),linear-gradient(135deg,rgba(15,15,16,0.96),rgba(15,15,16,0.88))]"></div>
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16">
+                    <div className="max-w-4xl">
+                        <div className="inline-flex rounded-full border border-white/10 bg-white/10 px-4 py-1 text-xs font-black tracking-[0.18em] text-[#ffcc4e] panel-blur">
+                            SITE SEARCH
+                        </div>
+                        <h1 className="mt-6 text-4xl md:text-6xl font-extrabold leading-[1.15]">
+                            نتائج البحث في كل صفحات الموقع
+                        </h1>
+                        <p className="mt-5 max-w-3xl text-base md:text-lg leading-8 text-white/80">
+                            البحث الآن يعرض نتائج موحدة من جديد التسويق، الخدمات، التغطية، الفعاليات، Brand Lab، والمقالات المرتبطة بالبانرات الرئيسية.
+                        </p>
+
+                        <div className="mt-8 rounded-[30px] border border-white/10 bg-white/8 p-5 md:p-6 panel-blur">
+                            <SearchForm initialQuery={query} fullWidth={true} onSearch={onSearch} />
+                            <div className="mt-5 flex flex-wrap gap-3 text-sm">
+                                <span className="rounded-full bg-white/10 px-4 py-2 font-bold text-white/82">
+                                    {query ? `الاستعلام الحالي: ${query}` : 'أدخل كلمة أو عنواناً أو رمزاً'}
+                                </span>
+                                <span className="rounded-full bg-[#ffcc4e] px-4 py-2 font-black text-black">
+                                    {query ? `${resultsCount} نتيجة` : 'بحث شامل'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="mt-7 flex flex-wrap gap-3">
+                            {quickSuggestions.map((suggestion) => (
+                                <button
+                                    key={suggestion}
+                                    type="button"
+                                    className="rounded-full border border-white/12 bg-white/6 px-4 py-2 text-sm font-bold text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                    onClick={() => onSearch(suggestion)}
+                                >
+                                    {suggestion}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const ResultCard = ({ item, index }) => {
+            const meta = kindMeta[item.kind] || kindMeta.page;
+            const ResultIcon = meta.icon;
+
+            return (
+                <article
+                    className="reveal rounded-[32px] bg-white p-6 soft-panel"
+                    style={{ transitionDelay: `${Math.min(index, 8) * 55}ms` }}
+                >
+                    <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-start gap-4">
+                            <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-black text-[#ffcc4e]">
+                                <ResultIcon size={20} />
+                            </div>
+                            <div>
+                                <div className="flex flex-wrap gap-2">
+                                    <span className="rounded-full bg-[#fff1bb] px-3 py-1 text-xs font-black tracking-[0.16em] text-black">
+                                        {meta.label}
+                                    </span>
+                                    <span className="rounded-full bg-black px-3 py-1 text-xs font-bold text-[#ffcc4e]">
+                                        {item.group}
+                                    </span>
+                                </div>
+                                <h2 className="mt-4 text-2xl font-extrabold text-black">
+                                    {item.title}
+                                </h2>
+                                {item.subtitle && (
+                                    <p className="mt-2 text-sm font-bold text-[#8c6a00]">
+                                        {item.subtitle}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="rounded-full border border-black/8 bg-black/[0.03] px-3 py-1 text-xs font-bold text-gray-600">
+                            {item.pageLabel}
+                        </div>
+                    </div>
+
+                    <p className="mt-5 text-sm leading-8 text-gray-700">
+                        {item.excerpt}
+                    </p>
+
+                    {!!item.keywords?.length && (
+                        <div className="mt-5 flex flex-wrap gap-2">
+                            {item.keywords.slice(0, 4).map((keyword) => (
+                                <span key={keyword} className="rounded-full bg-[#f7f0d8] px-3 py-1 text-xs font-bold text-black">
+                                    {keyword}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="mt-6">
+                        <a
+                            href={item.href}
+                            className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-3 text-sm font-extrabold text-[#ffcc4e] transition hover:bg-[#ffcc4e] hover:text-black"
+                        >
+                            <span>افتح النتيجة</span>
+                            <ArrowLeft size={16} />
+                        </a>
+                    </div>
+                </article>
+            );
+        };
+
+        const DefaultState = ({ onSearch }) => (
+            <section className="py-16 md:py-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="reveal">
+                        <h2 className="section-line text-3xl md:text-5xl font-extrabold text-black">
+                            ابدأ من هنا
+                        </h2>
+                        <p className="mt-8 max-w-3xl text-base md:text-lg leading-8 text-gray-700">
+                            يمكنك البحث عن عرض، خدمة، خبر تغطية، فعالية، مقال، خط رسمي، أو أي أصل داخل Brand Lab.
+                        </p>
+                    </div>
+
+                    <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+                        {[
+                            { title: 'جديد التسويق', text: 'العروض والباقات وأكواد الشراء.', icon: Gift, href: 'offers.html' },
+                            { title: 'الخدمات', text: 'YOUApp، واصل، والرموز السريعة.', icon: Layers, href: 'services.html' },
+                            { title: 'التغطية والفعاليات', text: 'أخبار الشبكة والرعايات المجتمعية.', icon: NetworkTower, href: 'coverage.html' },
+                            { title: 'Brand Lab', text: 'الصور والفيديو والأيقونات والمستندات.', icon: ImageIcon, href: 'brand-lab.html' }
+                        ].map((item, index) => (
+                            <a
+                                key={item.title}
+                                href={item.href}
+                                className="reveal rounded-[30px] bg-white p-6 soft-panel transition hover:-translate-y-1"
+                                style={{ transitionDelay: `${index * 60}ms` }}
+                            >
+                                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-black text-[#ffcc4e]">
+                                    <item.icon size={20} />
+                                </div>
+                                <h3 className="mt-5 text-2xl font-extrabold text-black">{item.title}</h3>
+                                <p className="mt-3 text-sm leading-7 text-gray-700">{item.text}</p>
+                            </a>
+                        ))}
+                    </div>
+
+                    <div className="mt-12 reveal rounded-[34px] bg-black p-6 md:p-8 text-white soft-panel">
+                        <div className="inline-flex rounded-full bg-white/10 px-4 py-1 text-xs font-black tracking-[0.18em] text-[#ffcc4e]">
+                            اقتراحات جاهزة
+                        </div>
+                        <div className="mt-6 flex flex-wrap gap-3">
+                            {quickSuggestions.map((suggestion) => (
+                                <button
+                                    key={suggestion}
+                                    type="button"
+                                    className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                    onClick={() => onSearch(suggestion)}
+                                >
+                                    {suggestion}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const EmptyState = ({ query, onSearch }) => (
+            <section className="py-16 md:py-24">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="reveal rounded-[38px] bg-white p-8 md:p-10 text-center soft-panel">
+                        <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-[24px] bg-black text-[#ffcc4e]">
+                            <Search size={26} />
+                        </div>
+                        <h2 className="mt-6 text-3xl md:text-4xl font-extrabold text-black">
+                            لا توجد نتائج مطابقة
+                        </h2>
+                        <p className="mt-4 text-base md:text-lg leading-8 text-gray-700">
+                            لم أجد نتائج مناسبة لعبارة <strong>{query}</strong>. جرّب عنواناً أقصر أو رمز خدمة أو اسم قسم مختلف.
+                        </p>
+                        <div className="mt-8 flex flex-wrap justify-center gap-3">
+                            {quickSuggestions.map((suggestion) => (
+                                <button
+                                    key={suggestion}
+                                    type="button"
+                                    className="rounded-full bg-[#fff1bb] px-4 py-2 text-sm font-bold text-black transition hover:bg-[#ffcc4e]"
+                                    onClick={() => onSearch(suggestion)}
+                                >
+                                    {suggestion}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const ResultsStage = ({ query, onSearch }) => {
+            const results = buildSearchResults(query);
+
+            if (!query) {
+                return <DefaultState onSearch={onSearch} />;
+            }
+
+            if (!results.length) {
+                return <EmptyState query={query} onSearch={onSearch} />;
+            }
+
+            return (
+                <section className="results-mesh py-16 md:py-24">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="reveal">
+                            <h2 className="section-line text-3xl md:text-5xl font-extrabold text-black">
+                                النتائج المطابقة
+                            </h2>
+                            <p className="mt-8 max-w-3xl text-base md:text-lg leading-8 text-gray-700">
+                                ظهرت <strong>{results.length}</strong> نتيجة لعبارة <strong>{query}</strong> عبر صفحات الموقع ومكتباته ومقالاته.
+                            </p>
+                        </div>
+
+                        <div className="mt-12 grid gap-6 xl:grid-cols-2">
+                            {results.map((item, index) => (
+                                <ResultCard key={item.id} item={item} index={index} />
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="bg-black text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                    <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center">
+                        <div>
+                            <div className="flex items-center gap-3">
+                                <BrandLogo className="h-14 w-auto" />
+                                <div className="display-font text-2xl font-extrabold uppercase tracking-[0.2em] text-[#ffcc4e]">
+                                    MarketingTeam
+                                </div>
+                            </div>
+                            <p className="mt-4 max-w-xl text-sm leading-7 text-white/68">
+                                صفحة بحث موحّدة تعرض نتائج من أقسام الموقع كافة، بما فيها المقالات والمكتبات والمستندات.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-3 lg:justify-end">
+                            {navLinks.map((link) => (
+                                <a
+                                    key={link.name}
+                                    href={link.href}
+                                    className="rounded-full bg-white/6 px-5 py-3 text-sm font-bold text-white transition hover:bg-[#ffcc4e] hover:text-black"
+                                >
+                                    {link.name}
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="mt-8 border-t border-white/10 pt-6 text-center text-sm text-white/45">
+                        © {new Date().getFullYear()} Marketing Team. جميع الحقوق محفوظة.
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            const getQueryFromUrl = () => new URLSearchParams(window.location.search).get('q') || '';
+            const [query, setQuery] = useState(getQueryFromUrl());
+
+            useEffect(() => {
+                const nodes = Array.from(document.querySelectorAll('.reveal'));
+
+                if (!nodes.length || !('IntersectionObserver' in window)) {
+                    nodes.forEach((node) => node.classList.add('visible'));
+                    return undefined;
+                }
+
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('visible');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.12 }
+                );
+
+                nodes.forEach((node) => observer.observe(node));
+
+                return () => observer.disconnect();
+            }, [query]);
+
+            useEffect(() => {
+                const syncQueryFromUrl = () => {
+                    setQuery(getQueryFromUrl());
+                };
+
+                window.addEventListener('popstate', syncQueryFromUrl);
+                return () => window.removeEventListener('popstate', syncQueryFromUrl);
+            }, []);
+
+            const handleSearch = (nextValue) => {
+                const trimmed = nextValue.trim();
+                const nextUrl = trimmed
+                    ? `search.html?${new URLSearchParams({ q: trimmed }).toString()}`
+                    : 'search.html';
+
+                window.history.pushState({}, '', nextUrl);
+                setQuery(trimmed);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            const resultsCount = buildSearchResults(query).length;
+
+            return (
+                <div className="min-h-screen overflow-x-hidden">
+                    <Navbar query={query} onSearch={handleSearch} />
+                    <SearchHero query={query} resultsCount={resultsCount} onSearch={handleSearch} />
+                    <ResultsStage query={query} onSearch={handleSearch} />
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
+        );
+    </script>
+    <script src="site-assistant-data.js"></script>
+    <script src="site-assistant.js"></script>
+</body>
+</html>

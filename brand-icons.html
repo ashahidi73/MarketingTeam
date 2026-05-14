@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مكتبة الأيقونات - Brand Lab</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800;900&display=swap');
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(255, 204, 78, 0.18), transparent 24%),
+                linear-gradient(180deg, #0d0d0f 0%, #121316 18%, #f7f2dd 18%, #fff8df 100%);
+            color: #0d0d0f;
+        }
+
+        .soft-shadow {
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .accent-grid {
+            background-image:
+                linear-gradient(rgba(255, 204, 78, 0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 204, 78, 0.12) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useState } = React;
+
+        const Icon = ({ children, className, size = 24, ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+                {children}
+            </svg>
+        );
+
+        const Menu = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></Icon>;
+        const Search = (props) => <Icon {...props}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></Icon>;
+        const Download = (props) => <Icon {...props}><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></Icon>;
+        const CopyIcon = (props) => <Icon {...props}><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></Icon>;
+
+        const navLinks = [
+            { name: 'الرئيسية', href: 'marketing-team.html' },
+            { name: 'جديد', href: 'offers.html' },
+            { name: 'الخدمات', href: 'services.html' },
+            { name: 'التغطية', href: 'coverage.html' },
+            { name: 'الفعاليات', href: 'events.html' },
+            { name: 'Brand Lab', href: 'brand-lab.html', current: true }
+        ];
+
+        const icons = [
+            { id: 'gift', title: 'Gift', category: 'عروض', path: 'BrandIcons/gift.svg' },
+            { id: 'layers', title: 'Layers', category: 'خدمات', path: 'BrandIcons/layers.svg' },
+            { id: 'network-tower', title: 'Network', category: 'تغطية', path: 'BrandIcons/network-tower.svg' },
+            { id: 'star', title: 'Star', category: 'فعاليات', path: 'BrandIcons/star.svg' },
+            { id: 'document', title: 'Document', category: 'مستندات', path: 'BrandIcons/document.svg' },
+            { id: 'presentation', title: 'Slides', category: 'عروض تقديمية', path: 'BrandIcons/presentation.svg' },
+            { id: 'image', title: 'Image', category: 'صور', path: 'BrandIcons/image.svg' },
+            { id: 'video', title: 'Video', category: 'فيديو', path: 'BrandIcons/video.svg' },
+            { id: 'download', title: 'Download', category: 'تنزيل', path: 'BrandIcons/download.svg' },
+            { id: 'phone', title: 'Phone', category: 'اتصال', path: 'BrandIcons/phone.svg' },
+            { id: 'search', title: 'Search', category: 'بحث', path: 'BrandIcons/search.svg' },
+            { id: 'sparkles', title: 'Sparkles', category: 'إبداع', path: 'BrandIcons/sparkles.svg' },
+            { id: 'mail', title: 'Mail', category: 'تواصل', path: 'BrandIcons/mail.svg' },
+            { id: 'globe', title: 'Globe', category: 'ويب', path: 'BrandIcons/globe.svg' },
+            { id: 'wifi', title: 'WiFi', category: 'شبكات', path: 'BrandIcons/wifi.svg' },
+            { id: 'monitor', title: 'Monitor', category: 'شاشة', path: 'BrandIcons/monitor.svg' },
+            { id: 'chart', title: 'Chart', category: 'تقارير', path: 'BrandIcons/chart.svg' },
+            { id: 'users', title: 'Users', category: 'فريق', path: 'BrandIcons/users.svg' },
+            { id: 'shield', title: 'Shield', category: 'حماية', path: 'BrandIcons/shield.svg' },
+            { id: 'calendar', title: 'Calendar', category: 'مواعيد', path: 'BrandIcons/calendar.svg' },
+            { id: 'map-pin', title: 'Map Pin', category: 'مواقع', path: 'BrandIcons/map-pin.svg' },
+            { id: 'target', title: 'Target', category: 'أهداف', path: 'BrandIcons/target.svg' },
+            { id: 'award', title: 'Award', category: 'تكريم', path: 'BrandIcons/award.svg' },
+            { id: 'megaphone', title: 'Megaphone', category: 'إعلان', path: 'BrandIcons/megaphone.svg' }
+        ];
+
+        const assetSrc = (path) => encodeURI(path);
+        const sharedLogoSrc = 'Offers Photos/company-logo.jpg';
+
+        const BrandLogo = ({ className = 'h-12 w-auto', alt = 'شعار الشركة' }) => (
+            <img src={assetSrc(sharedLogoSrc)} alt={alt} loading="lazy" className={`block object-contain ${className}`} />
+        );
+
+        const normalizeSearchText = (value = '') => value.toLowerCase().replace(/\s+/g, ' ').trim();
+
+        const performPageSearch = (query) => {
+            const normalizedQuery = normalizeSearchText(query);
+            if (!normalizedQuery) return false;
+
+            const candidates = Array.from(document.querySelectorAll('article, section, main h1, main h2, main h3, li'))
+                .filter((element) => !element.closest('header') && !element.closest('footer'));
+
+            const match = candidates.find((element) => normalizeSearchText(element.textContent).includes(normalizedQuery));
+
+            if (match) {
+                match.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const previousOutline = match.style.outline;
+                const previousOutlineOffset = match.style.outlineOffset;
+                const previousTransition = match.style.transition;
+                match.style.transition = 'outline 0.2s ease, outline-offset 0.2s ease';
+                match.style.outline = '3px solid #ffcc4e';
+                match.style.outlineOffset = '10px';
+                window.setTimeout(() => {
+                    match.style.outline = previousOutline;
+                    match.style.outlineOffset = previousOutlineOffset;
+                    match.style.transition = previousTransition;
+                }, 1800);
+                return true;
+            }
+
+            if (typeof window.find === 'function' && window.find(query, false, false, true, false, false, false)) {
+                return true;
+            }
+
+            window.alert('لم يتم العثور على نتيجة مطابقة داخل الصفحة.');
+            return false;
+        };
+
+        const SearchForm = ({ placeholder, fullWidth = false, onSubmitDone }) => {
+            const [query, setQuery] = useState('');
+
+            const handleSubmit = (event) => {
+                event.preventDefault();
+                const normalizedQuery = query.trim();
+                if (!normalizedQuery) return;
+                onSubmitDone?.();
+                window.location.href = `search.html?${new URLSearchParams({ q: normalizedQuery }).toString()}`;
+            };
+
+            return (
+                <form onSubmit={handleSubmit} className={`flex items-center gap-2 ${fullWidth ? 'w-full' : ''}`}>
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        dir="rtl"
+                        lang="ar"
+                        placeholder={placeholder}
+                        className={`${fullWidth ? 'w-full py-3' : 'w-56 py-2.5'} rounded-full border border-white/15 bg-white px-5 text-right text-sm text-black placeholder:text-black/45 outline-none transition focus:border-[#ffcc4e]`}
+                    />
+                    <button type="submit" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]" aria-label="تنفيذ البحث">
+                        <Search size={18} />
+                    </button>
+                </form>
+            );
+        };
+
+        const Navbar = () => {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <header className="sticky top-0 z-50">
+                    <nav className="border-b border-white/10 bg-black/90 text-white backdrop-blur-xl">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex min-h-[84px] items-center justify-between gap-4 py-4">
+                                <a href="marketing-team.html" className="flex items-center gap-3 shrink-0">
+                                    <BrandLogo />
+                                    <div>
+                                        <div className="text-xl font-extrabold uppercase tracking-[0.22em]">MarketingTeam</div>
+                                        <div className="text-xs text-white/55">Brand Lab / Icons</div>
+                                    </div>
+                                </a>
+                                <div className="hidden lg:flex items-center gap-7">
+                                    {navLinks.map((link) => (
+                                        <a key={link.name} href={link.href} className={`text-sm font-bold transition-colors ${link.current ? 'text-[#ffcc4e]' : 'text-white/82 hover:text-[#ffcc4e]'}`}>{link.name}</a>
+                                    ))}
+                                </div>
+                                <div className="hidden md:flex items-center gap-3">
+                                    <SearchForm placeholder="ابحث في الأيقونات" />
+                                </div>
+                                <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e] lg:hidden" onClick={() => setIsOpen((value) => !value)}>
+                                    {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                </button>
+                            </div>
+                        </div>
+                        {isOpen && (
+                            <div className="border-t border-white/10 lg:hidden">
+                                <div className="max-w-7xl mx-auto px-4 pb-5 pt-4">
+                                    <div className="mb-4">
+                                        <SearchForm placeholder="ابحث في الأيقونات" fullWidth={true} onSubmitDone={() => setIsOpen(false)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        {navLinks.map((link) => (
+                                            <a key={link.name} href={link.href} onClick={() => setIsOpen(false)} className={`rounded-2xl px-4 py-3 text-sm font-bold transition ${link.current ? 'bg-[#ffcc4e] text-black' : 'bg-white/5 text-white hover:bg-[#ffcc4e] hover:text-black'}`}>{link.name}</a>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </nav>
+                </header>
+            );
+        };
+
+        const LabSwitch = () => (
+            <div className="mt-8 flex flex-wrap gap-3">
+                <a href="brand-photos.html" className="rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-extrabold text-black transition hover:border-[#ffcc4e] hover:text-[#8c6a00]">الصور</a>
+                <a href="brand-videos.html" className="rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-extrabold text-black transition hover:border-[#ffcc4e] hover:text-[#8c6a00]">الفيديوهات</a>
+                <a href="brand-icons.html" className="rounded-full bg-[#ffcc4e] px-5 py-3 text-sm font-extrabold text-black">الأيقونات</a>
+                <a href="brand-lab.html#documents-library" className="rounded-full border border-black/10 bg-white px-5 py-3 text-sm font-extrabold text-black transition hover:border-[#ffcc4e] hover:text-[#8c6a00]">المستندات</a>
+            </div>
+        );
+
+        const App = () => {
+            const [copyFeedback, setCopyFeedback] = useState('');
+
+            useEffect(() => {
+                const nodes = Array.from(document.querySelectorAll('.reveal'));
+                if (!nodes.length || !('IntersectionObserver' in window)) {
+                    nodes.forEach((node) => node.classList.add('visible'));
+                    return undefined;
+                }
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.18 });
+                nodes.forEach((node) => observer.observe(node));
+                return () => observer.disconnect();
+            }, []);
+
+            useEffect(() => {
+                if (!copyFeedback) return undefined;
+                const timer = window.setTimeout(() => setCopyFeedback(''), 1800);
+                return () => window.clearTimeout(timer);
+            }, [copyFeedback]);
+
+            const triggerDownload = (path, filename) => {
+                const link = document.createElement('a');
+                link.href = assetSrc(path);
+                link.download = filename || path.split('/').pop();
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            };
+
+            const copyText = async (text) => {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    setCopyFeedback(`تم نسخ: ${text}`);
+                } catch (error) {
+                    setCopyFeedback('تعذر النسخ من المتصفح الحالي');
+                }
+            };
+
+            return (
+                <div className="min-h-screen overflow-x-hidden">
+                    <Navbar />
+
+                    <section className="bg-black text-white">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                            <div className="reveal visible">
+                                <div className="inline-flex rounded-full border border-white/10 bg-white/8 px-4 py-1 text-xs font-black tracking-[0.22em] text-[#ffcc4e]">
+                                    BRAND ICONS
+                                </div>
+                                <h1 className="mt-6 text-4xl md:text-6xl font-extrabold leading-[1.15]">
+                                    مكتبة الأيقونات
+                                </h1>
+                                <p className="mt-6 max-w-3xl text-lg leading-8 text-white/78">
+                                    هذه صفحة مستقلة لأيقونات صغيرة وكثيفة، مناسبة لبيئة العمل والعروض التقديمية. تم تقليل حجم البطاقات وزيادة العدد لتبدو الصفحة أقرب إلى مكتبات الأيقونات الاحترافية.
+                                </p>
+                                <LabSwitch />
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="py-12 md:py-16">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="reveal mb-8 flex flex-wrap items-center justify-between gap-4">
+                                <div className="text-sm font-bold text-gray-600">
+                                    جميع الأيقونات بصيغة SVG وقابلة للاستخدام داخل العروض والمواد الداخلية.
+                                </div>
+                                <div className="rounded-full bg-black px-4 py-2 text-xs font-extrabold tracking-[0.18em] text-[#ffcc4e]">
+                                    {icons.length} ICONS
+                                </div>
+                            </div>
+
+                            <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                                {icons.map((item, index) => (
+                                    <article key={item.id} className="reveal rounded-[22px] bg-white p-4 text-center soft-shadow transition hover:-translate-y-1" style={{ transitionDelay: `${index * 20}ms` }}>
+                                        <div className="accent-grid flex aspect-square items-center justify-center rounded-[18px] bg-[#fff8df]">
+                                            <img src={assetSrc(item.path)} alt={item.title} className="h-10 w-10 object-contain" />
+                                        </div>
+                                        <div className="mt-3 text-xs font-black text-black">{item.title}</div>
+                                        <div className="mt-1 text-[10px] font-bold text-[#8c6a00]">{item.category}</div>
+                                        <div className="mt-3 flex items-center justify-center gap-2">
+                                            <button type="button" onClick={() => copyText(`${item.id}.svg`)} className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-black text-[#ffcc4e] transition hover:bg-[#17181b]">
+                                                <CopyIcon size={13} />
+                                            </button>
+                                            <button type="button" onClick={() => triggerDownload(item.path, `${item.id}.svg`)} className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#ffcc4e] text-black transition hover:bg-black hover:text-[#ffcc4e]">
+                                                <Download size={13} />
+                                            </button>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    <footer className="bg-[#0b0b0c] py-10 text-center text-sm text-white/55">
+                        © {new Date().getFullYear()} Marketing Team. مكتبة الأيقونات ضمن Brand Lab.
+                    </footer>
+
+                    {copyFeedback && (
+                        <div className="fixed bottom-5 left-5 z-[100] rounded-full bg-black px-5 py-3 text-sm font-extrabold text-[#ffcc4e] shadow-2xl">
+                            {copyFeedback}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<React.StrictMode><App /></React.StrictMode>);
+    </script>
+    <script src="site-assistant-data.js"></script>
+    <script src="site-assistant.js"></script>
+</body>
+</html>

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brand Lab - Marketing Team</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800;900&display=swap');
+
+        :root {
+            --brand-yellow: #ffcc4e;
+            --brand-black: #0d0d0f;
+            --brand-white: #ffffff;
+            --brand-soft: #fff8df;
+            --brand-gray: #6b7280;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            color: var(--brand-black);
+            background:
+                radial-gradient(circle at top right, rgba(255, 204, 78, 0.42), transparent 23%),
+                radial-gradient(circle at bottom left, rgba(255, 204, 78, 0.18), transparent 28%),
+                linear-gradient(180deg, #0d0d0f 0%, #111214 25%, #f7f2dd 25%, #fff8df 100%);
+        }
+
+        h1, h2, h3, h4, .display-font {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .soft-shadow {
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.18);
+        }
+
+        .panel-blur {
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-float-card {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            backdrop-filter: blur(18px);
+            background:
+                linear-gradient(180deg, rgba(13, 13, 15, 0.82) 0%, rgba(13, 13, 15, 0.92) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.22),
+                0 30px 90px rgba(0, 0, 0, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-float-card::before {
+            content: "";
+            position: absolute;
+            inset: 1px;
+            border-radius: 29px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025) 28%, rgba(255, 204, 78, 0.035) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glass-float-card::after {
+            content: "";
+            position: absolute;
+            top: -28%;
+            left: -8%;
+            width: 62%;
+            height: 68%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.18), transparent 72%);
+            opacity: 0.8;
+            pointer-events: none;
+            transition: transform 0.55s ease, opacity 0.55s ease;
+            z-index: 0;
+        }
+
+        .glass-float-card:hover::after {
+            transform: translate(10%, 10%);
+            opacity: 1;
+        }
+
+        .glass-float-card .card-core {
+            position: relative;
+            z-index: 1;
+        }
+
+        .glass-float-card .card-trace {
+            position: absolute;
+            inset: auto 22px 22px 22px;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255, 204, 78, 0), rgba(255, 204, 78, 0.8), rgba(255, 255, 255, 0.34), rgba(255, 204, 78, 0));
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .glass-float-card .card-orb {
+            position: absolute;
+            left: -34px;
+            bottom: -42px;
+            width: 138px;
+            height: 138px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(255, 204, 78, 0.28), rgba(255, 204, 78, 0.08) 48%, transparent 72%);
+            filter: blur(2px);
+            opacity: 0.95;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-line {
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-line::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -14px;
+            width: 90px;
+            height: 5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ffcc4e, #ffffff);
+        }
+
+        .accent-grid {
+            background-image:
+                linear-gradient(rgba(255, 204, 78, 0.12) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 204, 78, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useState } = React;
+
+        const Icon = ({ children, className, size = 24, ...props }) => (
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width={size}
+                height={size}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={className}
+                {...props}
+            >
+                {children}
+            </svg>
+        );
+
+        const Menu = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></Icon>;
+        const Search = (props) => <Icon {...props}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></Icon>;
+        const ArrowLeft = (props) => <Icon {...props}><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></Icon>;
+        const ImageIcon = (props) => <Icon {...props}><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" /></Icon>;
+        const VideoIcon = (props) => <Icon {...props}><rect x="2" y="5" width="15" height="14" rx="2" /><path d="m17 10 5-3v10l-5-3Z" /></Icon>;
+        const ShapesIcon = (props) => <Icon {...props}><circle cx="8" cy="8" r="4" /><path d="M14 4h6v6h-6z" /><path d="M10 18h10" /><path d="M5 14h4v4H5z" /></Icon>;
+        const FileText = (props) => <Icon {...props}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h8" /><path d="M8 9h2" /></Icon>;
+        const Download = (props) => <Icon {...props}><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></Icon>;
+        const CopyIcon = (props) => <Icon {...props}><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></Icon>;
+        const Sparkles = (props) => <Icon {...props}><path d="m12 3 1.9 4.8L18.5 10l-4.6 2.2L12 17l-1.9-4.8L5.5 10l4.6-2.2L12 3Z" /><path d="M5 3v4" /><path d="M3 5h4" /><path d="M19 16v5" /><path d="M16.5 18.5h5" /></Icon>;
+
+        const navLinks = [
+            { name: 'الرئيسية', href: 'marketing-team.html' },
+            { name: 'جديد', href: 'offers.html' },
+            { name: 'الخدمات', href: 'services.html' },
+            { name: 'التغطية', href: 'coverage.html' },
+            { name: 'الفعاليات', href: 'events.html' },
+            { name: 'Brand Lab', href: 'brand-lab.html', current: true }
+        ];
+
+        const labLinks = [
+            {
+                title: 'الصور',
+                description: 'مكتبة صور مستقلة على شكل Gallery تناسب استخدام الموظفين في العروض التقديمية.',
+                href: 'brand-photos.html',
+                icon: ImageIcon
+            },
+            {
+                title: 'الفيديوهات',
+                description: 'مكتبة فيديو مستقلة بواجهة عرض شبيهة بالمكتبات المرئية مع التحميل والعرض الكامل.',
+                href: 'brand-videos.html',
+                icon: VideoIcon
+            },
+            {
+                title: 'الأيقونات',
+                description: 'صفحة مستقلة لأيقونات صغيرة وكثيفة جاهزة للتنزيل والاستخدام في بيئة العمل.',
+                href: 'brand-icons.html',
+                icon: ShapesIcon
+            }
+        ];
+
+        const documentLibrary = [
+            {
+                id: 'doc-01',
+                title: 'Powerpoint',
+                subtitle: 'ملف العرض التقديمي الرسمي الجاهز للاستخدام الداخلي والخارجي',
+                path: 'Docs/Powerpoint.pptx',
+                filename: 'Powerpoint.pptx',
+                format: 'PPTX',
+                available: true
+            },
+            {
+                id: 'doc-02',
+                title: 'نموذج المستند الرسمي',
+                subtitle: 'تنسيق موحد للخطابات والمراسلات والمرفقات',
+                path: 'BrandDocuments/official-document-template.docx',
+                filename: 'official-document-template.docx',
+                format: 'DOCX',
+                available: false
+            },
+            {
+                id: 'doc-03',
+                title: 'الشعار الكبير',
+                subtitle: 'نسختان كبيرتان للاستخدام في الأغلفة والعناصر الرئيسية والواجهات البصرية',
+                format: 'PNG',
+                available: true,
+                files: [
+                    {
+                        path: 'Logo/logo-roundedLarge.png',
+                        filename: 'logo-roundedLarge.png',
+                        available: true
+                    },
+                    {
+                        path: 'Logo/logoLarge.png',
+                        filename: 'logoLarge.png',
+                        available: true
+                    }
+                ]
+            },
+            {
+                id: 'doc-04',
+                title: 'الشعار المتوسط',
+                subtitle: 'نسختان متوسطتا الحجم مناسبـتان للعروض التقديمية والمرفقات اليومية',
+                format: 'PNG',
+                available: true,
+                files: [
+                    {
+                        path: 'Logo/logo-roundedMedium.png',
+                        filename: 'logo-roundedMedium.png',
+                        available: true
+                    },
+                    {
+                        path: 'Logo/logoMedium.png',
+                        filename: 'logoMedium.png',
+                        available: true
+                    }
+                ]
+            },
+            {
+                id: 'doc-05',
+                title: 'الشعار الصغير',
+                subtitle: 'نسختان صغيرتان مناسبتان للتذييلات والعناصر الثانوية والاستخدامات الدقيقة',
+                format: 'PNG',
+                available: true,
+                files: [
+                    {
+                        path: 'Logo/logo-roundedSmall.png',
+                        filename: 'logo-roundedSmall.png',
+                        available: true
+                    },
+                    {
+                        path: 'Logo/logoSmall.png',
+                        filename: 'logoSmall.png',
+                        available: true
+                    }
+                ]
+            },
+            {
+                id: 'doc-06',
+                title: 'Bahij Muna Black',
+                subtitle: 'الخط العربي الرسمي بوزن Black للاستخدامات البارزة والعناوين',
+                path: 'OfficialFonts/Bahij_Muna-Black.ttf',
+                filename: 'Bahij_Muna-Black.ttf',
+                format: 'AR / TTF',
+                available: true
+            },
+            {
+                id: 'doc-07',
+                title: 'Bahij Muna Bold',
+                subtitle: 'الخط العربي الرسمي بوزن Bold للعناوين والنصوص التسويقية',
+                path: 'OfficialFonts/Bahij_Muna-Bold.ttf',
+                filename: 'Bahij_Muna-Bold.ttf',
+                format: 'AR / TTF',
+                available: true
+            },
+            {
+                id: 'doc-08',
+                title: 'Bahij Muna Regular',
+                subtitle: 'الخط العربي الرسمي بوزن Regular للنصوص اليومية والمحتوى التحريري',
+                path: 'OfficialFonts/Bahij_Muna-Regular.ttf',
+                filename: 'Bahij_Muna-Regular.ttf',
+                format: 'AR / TTF',
+                available: true
+            },
+            {
+                id: 'doc-09',
+                title: 'Helvetica Compressed',
+                subtitle: 'الخط الإنجليزي الرسمي المعتمد للعروض والمستندات والعناوين المختصرة',
+                path: 'OfficialFonts/helvetica-compressed-5871d14b6903a.otf',
+                filename: 'helvetica-compressed-5871d14b6903a.otf',
+                format: 'EN / OTF',
+                available: true
+            }
+        ];
+
+        const assetSrc = (path) => encodeURI(path);
+        const sharedLogoSrc = 'Offers Photos/company-logo.jpg';
+
+        const BrandLogo = ({ className = 'h-12 w-auto', alt = 'شعار الشركة' }) => (
+            <img
+                src={assetSrc(sharedLogoSrc)}
+                alt={alt}
+                loading="lazy"
+                className={`block object-contain ${className}`}
+            />
+        );
+
+        const normalizeSearchText = (value = '') => value.toLowerCase().replace(/\s+/g, ' ').trim();
+
+        const performPageSearch = (query) => {
+            const normalizedQuery = normalizeSearchText(query);
+            if (!normalizedQuery) return false;
+
+            const candidates = Array.from(document.querySelectorAll('article, section, main h1, main h2, main h3, li'))
+                .filter((element) => !element.closest('header') && !element.closest('footer'));
+
+            const match = candidates.find((element) => normalizeSearchText(element.textContent).includes(normalizedQuery));
+
+            if (match) {
+                match.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const previousOutline = match.style.outline;
+                const previousOutlineOffset = match.style.outlineOffset;
+                const previousTransition = match.style.transition;
+                match.style.transition = 'outline 0.2s ease, outline-offset 0.2s ease';
+                match.style.outline = '3px solid #ffcc4e';
+                match.style.outlineOffset = '10px';
+                window.setTimeout(() => {
+                    match.style.outline = previousOutline;
+                    match.style.outlineOffset = previousOutlineOffset;
+                    match.style.transition = previousTransition;
+                }, 1800);
+                return true;
+            }
+
+            if (typeof window.find === 'function' && window.find(query, false, false, true, false, false, false)) {
+                return true;
+            }
+
+            window.alert('لم يتم العثور على نتيجة مطابقة داخل الصفحة.');
+            return false;
+        };
+
+        const SearchForm = ({ placeholder, fullWidth = false, onSubmitDone }) => {
+            const [query, setQuery] = useState('');
+
+            const handleSubmit = (event) => {
+                event.preventDefault();
+                const normalizedQuery = query.trim();
+                if (!normalizedQuery) return;
+                onSubmitDone?.();
+                window.location.href = `search.html?${new URLSearchParams({ q: normalizedQuery }).toString()}`;
+            };
+
+            return (
+                <form onSubmit={handleSubmit} className={`flex items-center gap-2 ${fullWidth ? 'w-full' : ''}`}>
+                    <span className="sr-only">بحث</span>
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        dir="rtl"
+                        lang="ar"
+                        placeholder={placeholder}
+                        className={`${fullWidth ? 'w-full py-3' : 'w-56 py-2.5'} rounded-full border border-white/15 bg-white px-5 text-right text-sm text-black placeholder:text-black/45 outline-none transition focus:border-[#ffcc4e]`}
+                    />
+                    <button
+                        type="submit"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                        aria-label="تنفيذ البحث"
+                    >
+                        <Search size={18} />
+                    </button>
+                </form>
+            );
+        };
+
+        const Navbar = () => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            return (
+                <header className="sticky top-0 z-50">
+                    <nav className="border-b border-white/10 bg-black/90 text-white backdrop-blur-xl">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex min-h-[84px] items-center justify-between gap-4 py-4">
+                                <a href="marketing-team.html" className="flex items-center gap-3 shrink-0">
+                                    <BrandLogo />
+                                    <div>
+                                        <div className="display-font text-xl font-extrabold uppercase tracking-[0.22em]">
+                                            MarketingTeam
+                                        </div>
+                                        <div className="text-xs text-white/55">Brand Lab</div>
+                                    </div>
+                                </a>
+
+                                <div className="hidden lg:flex items-center gap-7">
+                                    {navLinks.map((link) => (
+                                        <a
+                                            key={link.name}
+                                            href={link.href}
+                                            className={`text-sm font-bold transition-colors ${link.current ? 'text-[#ffcc4e]' : 'text-white/82 hover:text-[#ffcc4e]'}`}
+                                        >
+                                            {link.name}
+                                        </a>
+                                    ))}
+                                </div>
+
+                                <div className="hidden md:flex items-center gap-3">
+                                    <SearchForm placeholder="ابحث داخل Brand Lab" />
+                                    <button
+                                        type="button"
+                                        className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                        onClick={() => setIsOpen((value) => !value)}
+                                        aria-expanded={isOpen}
+                                        aria-controls="mobile-menu"
+                                        aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                                    >
+                                        {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                    </button>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                    onClick={() => setIsOpen((value) => !value)}
+                                    aria-expanded={isOpen}
+                                    aria-controls="mobile-menu"
+                                    aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                                >
+                                    {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {isOpen && (
+                            <div id="mobile-menu" className="border-t border-white/10 lg:hidden">
+                                <div className="max-w-7xl mx-auto px-4 pb-5 pt-4">
+                                    <div className="mb-4 md:hidden">
+                                        <SearchForm placeholder="ابحث داخل Brand Lab" fullWidth={true} onSubmitDone={() => setIsOpen(false)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        {navLinks.map((link) => (
+                                            <a
+                                                key={link.name}
+                                                href={link.href}
+                                                className={`rounded-2xl px-4 py-3 text-sm font-bold transition ${link.current ? 'bg-[#ffcc4e] text-black' : 'bg-white/5 text-white hover:bg-[#ffcc4e] hover:text-black'}`}
+                                                onClick={() => setIsOpen(false)}
+                                            >
+                                                {link.name}
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </nav>
+                </header>
+            );
+        };
+
+        const LabSwitch = ({ current = 'documents' }) => (
+            <div className="mt-10 flex flex-wrap gap-3">
+                {[
+                    { key: 'photos', label: 'الصور', href: 'brand-photos.html' },
+                    { key: 'videos', label: 'الفيديوهات', href: 'brand-videos.html' },
+                    { key: 'icons', label: 'الأيقونات', href: 'brand-icons.html' },
+                    { key: 'documents', label: 'المستندات', href: '#documents-library' }
+                ].map((item) => (
+                    <a
+                        key={item.key}
+                        href={item.href}
+                        className={`rounded-full px-5 py-3 text-sm font-extrabold transition ${
+                            current === item.key
+                                ? 'bg-[#ffcc4e] text-black'
+                                : 'border border-white/14 bg-white/6 text-white hover:border-[#ffcc4e] hover:text-[#ffcc4e]'
+                        }`}
+                    >
+                        {item.label}
+                    </a>
+                ))}
+            </div>
+        );
+
+        const LinkCard = ({ item, index }) => (
+            <a
+                href={item.href}
+                className="reveal glass-float-card group rounded-[30px] p-7 text-white transition duration-500 hover:-translate-y-2 hover:border-[#ffcc4e]"
+                style={{ transitionDelay: `${index * 80}ms` }}
+            >
+                <div className="card-orb"></div>
+                <div className="card-trace"></div>
+                <div className="card-core">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ffcc4e] text-black shadow-[0_10px_30px_rgba(255,204,78,0.28)]">
+                        <item.icon size={20} />
+                    </div>
+                    <h3 className="mt-6 text-2xl font-extrabold text-white">{item.title}</h3>
+                    <p className="mt-4 text-sm leading-7 text-white/92">{item.description}</p>
+                    <div className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-white">
+                        ادخل إلى القسم
+                        <ArrowLeft size={16} />
+                    </div>
+                </div>
+            </a>
+        );
+
+        const DocumentCard = ({ item, onCopy, onDownload }) => {
+            const files = item.files || [
+                {
+                    path: item.path,
+                    filename: item.filename,
+                    available: item.available
+                }
+            ];
+            const isReady = files.some((file) => file.available);
+            const copyLabel = ['doc-03', 'doc-04', 'doc-05'].includes(item.id)
+                ? 'نسخ الشعار'
+                : ['doc-06', 'doc-07', 'doc-08', 'doc-09'].includes(item.id)
+                    ? 'نسخ الخط'
+                    : 'نسخ الاسم';
+
+            return (
+                <article className="reveal overflow-hidden rounded-[30px] bg-white soft-shadow">
+                    <div className="flex aspect-[16/10] items-center justify-center bg-[#fff8df]">
+                        <div className="text-center">
+                            <div className="mx-auto inline-flex h-16 w-16 items-center justify-center rounded-[20px] bg-black text-[#ffcc4e]">
+                                <FileText size={26} />
+                            </div>
+                            <div className="mt-4 text-sm font-black tracking-[0.18em] text-black">{item.format}</div>
+                        </div>
+                    </div>
+                    <div className="p-6">
+                        <div className="flex items-start justify-between gap-4">
+                            <div>
+                                <h3 className="text-2xl font-extrabold text-black">{item.title}</h3>
+                                <p className="mt-2 text-sm leading-7 text-gray-700">{item.subtitle}</p>
+                            </div>
+                            <span className={`rounded-full px-3 py-1 text-[11px] font-black tracking-[0.16em] ${isReady ? 'bg-[#ffcc4e] text-black' : 'bg-black text-white'}`}>
+                                {isReady ? 'جاهز' : 'قيد الإضافة'}
+                            </span>
+                        </div>
+
+                        <div className="mt-5 space-y-3">
+                            {files.map((file) => (
+                                <div key={file.filename} className="rounded-[20px] bg-[#f7f2dd] px-4 py-3">
+                                    <div className="text-xs font-bold text-gray-700">{file.filename}</div>
+                                    <div className="mt-3 flex flex-wrap gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => onCopy(file.filename)}
+                                            className="inline-flex items-center gap-2 rounded-full bg-black px-4 py-2 text-xs font-extrabold text-[#ffcc4e] transition hover:-translate-y-0.5 hover:bg-[#17181b]"
+                                        >
+                                            <CopyIcon size={14} />
+                                            {copyLabel}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={!file.available}
+                                            onClick={() => onDownload(file.path, file.filename)}
+                                            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition ${
+                                                file.available
+                                                    ? 'bg-[#ffcc4e] text-black hover:-translate-y-0.5 hover:bg-black hover:text-[#ffcc4e]'
+                                                    : 'cursor-not-allowed bg-gray-200 text-gray-400'
+                                            }`}
+                                        >
+                                            <Download size={14} />
+                                            تحميل
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </article>
+            );
+        };
+
+        const App = () => {
+            const [copyFeedback, setCopyFeedback] = useState('');
+
+            useEffect(() => {
+                const nodes = Array.from(document.querySelectorAll('.reveal'));
+
+                if (!nodes.length || !('IntersectionObserver' in window)) {
+                    nodes.forEach((node) => node.classList.add('visible'));
+                    return undefined;
+                }
+
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('visible');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.18 }
+                );
+
+                nodes.forEach((node) => observer.observe(node));
+
+                return () => observer.disconnect();
+            }, []);
+
+            useEffect(() => {
+                if (!copyFeedback) return undefined;
+                const timer = window.setTimeout(() => setCopyFeedback(''), 1800);
+                return () => window.clearTimeout(timer);
+            }, [copyFeedback]);
+
+            const copyText = async (text) => {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    setCopyFeedback(`تم نسخ: ${text}`);
+                } catch (error) {
+                    setCopyFeedback('تعذر النسخ من المتصفح الحالي');
+                }
+            };
+
+            const triggerDownload = (path, filename) => {
+                const link = document.createElement('a');
+                link.href = assetSrc(path);
+                link.download = filename || path.split('/').pop();
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            };
+
+            return (
+                <div className="min-h-screen overflow-x-hidden">
+                    <Navbar />
+
+                    <section className="relative overflow-hidden bg-black text-white">
+                        <div className="absolute inset-0 opacity-25 accent-grid"></div>
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 relative z-10">
+                            <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+                                <div className="reveal visible">
+                                    <div className="inline-flex rounded-full border border-white/10 bg-white/8 px-4 py-1 text-xs font-black tracking-[0.22em] text-[#ffcc4e]">
+                                        BRAND LAB
+                                    </div>
+                                    <h1 className="mt-6 text-4xl md:text-6xl font-extrabold leading-[1.15]">
+                                        بوابة الأصول الرسمية الخاصة بالفريق
+                                    </h1>
+                                    <p className="mt-6 max-w-2xl text-lg leading-8 text-white/78">
+                                        هنا يبدأ الوصول إلى مكتبات الصور والفيديوهات والأيقونات، بينما تبقى المستندات والقوالب الرسمية مرتبة داخل الصفحة الرئيسية لتكون أسرع في الوصول وأكثر وضوحاً للموظفين.
+                                    </p>
+                                    <LabSwitch current="documents" />
+                                </div>
+
+                                <div className="reveal rounded-[34px] border border-white/10 bg-white/6 p-8 panel-blur">
+                                    <div className="flex items-center gap-4">
+                                        <div className="inline-flex h-14 w-14 items-center justify-center rounded-[20px] bg-[#ffcc4e] text-black">
+                                            <Sparkles size={24} />
+                                        </div>
+                                        <div>
+                                            <div className="text-sm font-black tracking-[0.22em] text-[#ffcc4e]">WORKFLOW</div>
+                                            <div className="mt-2 text-2xl font-extrabold">مكتبات منفصلة وواضحة</div>
+                                        </div>
+                                    </div>
+                                    <p className="mt-5 text-sm leading-8 text-white/74">
+                                        تم تحويل Brand Lab إلى نقطة دخول عملية: الصور بصفحة مستقلة، الفيديو بصفحة مستقلة، الأيقونات بصفحة مستقلة، والمستندات هنا في الواجهة الرئيسية حتى يبقى الاستخدام اليومي سريعاً ومباشراً.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="py-16 md:py-20">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                                {labLinks.map((item, index) => (
+                                    <LinkCard key={item.title} item={item} index={index} />
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="documents-library" className="py-16 md:py-24 bg-black text-white">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="reveal">
+                                <div className="inline-flex rounded-full bg-white/10 px-4 py-1 text-xs font-black tracking-[0.18em] text-[#ffcc4e]">
+                                    BRAND DOCUMENTS
+                                </div>
+                                <h2 className="section-line mt-5 text-3xl md:text-5xl font-extrabold text-white">
+                                    مكتبة المستندات
+                                </h2>
+                                <p className="mt-8 max-w-3xl text-base md:text-lg leading-8 text-white/76">
+                                    هذه هي الصفحة الرئيسية للمستندات الرسمية، وتشمل القوالب الأساسية، أحجام الشعار المختلفة، والخطوط العربية والإنجليزية المعتمدة للشركة.
+                                </p>
+                            </div>
+
+                            <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+                                {documentLibrary.map((item) => (
+                                    <DocumentCard
+                                        key={item.id}
+                                        item={item}
+                                        onCopy={copyText}
+                                        onDownload={triggerDownload}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    <footer className="bg-[#0b0b0c] text-white">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr_0.8fr]">
+                                <div>
+                                    <div className="flex items-center gap-3">
+                                        <BrandLogo className="h-14 w-auto" />
+                                        <div>
+                                            <div className="display-font text-2xl font-extrabold uppercase tracking-[0.2em]">
+                                                Brand Lab
+                                            </div>
+                                            <div className="text-sm text-white/55">بوابة الأصول الرسمية</div>
+                                        </div>
+                                    </div>
+                                    <p className="mt-5 max-w-md text-sm leading-7 text-white/68">
+                                        صفحة رئيسية للمستندات وروابط المكتبات الأخرى، بحيث يبقى الوصول إلى الصور والفيديوهات والأيقونات منظماً وواضحاً داخل صفحات مستقلة.
+                                    </p>
+                                </div>
+
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                    {navLinks.map((link) => (
+                                        <a
+                                            key={link.name}
+                                            href={link.href}
+                                            className="rounded-2xl border border-white/8 bg-white/4 px-4 py-3 text-sm font-bold text-white/80 transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                        >
+                                            {link.name}
+                                        </a>
+                                    ))}
+                                </div>
+
+                                <div className="rounded-[28px] border border-white/10 bg-white/6 p-6">
+                                    <div className="text-sm font-black tracking-[0.18em] text-[#ffcc4e]">ملحوظة</div>
+                                    <p className="mt-4 text-sm leading-7 text-white/72">
+                                        يمكن الآن رفع الأصول الحقيقية داخل المجلدات المخصصة، ثم سنربطها لاحقاً لتظهر مباشرة داخل الصفحات المستقلة الخاصة بالصور والفيديو والأيقونات.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="mt-12 border-t border-white/10 pt-6 text-center text-sm text-white/45">
+                                © {new Date().getFullYear()} Marketing Team. جميع الحقوق محفوظة.
+                            </div>
+                        </div>
+                    </footer>
+
+                    {copyFeedback && (
+                        <div className="fixed bottom-5 left-5 z-[100] rounded-full bg-black px-5 py-3 text-sm font-extrabold text-[#ffcc4e] shadow-2xl">
+                            {copyFeedback}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
+        );
+    </script>
+    <script src="site-assistant-data.js"></script>
+    <script src="site-assistant.js"></script>
+</body>
+</html>

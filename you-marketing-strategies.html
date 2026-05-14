@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الاستراتيجيات التسويقية في YOU - Marketing Team</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800;900&display=swap');
+
+        :root {
+            --brand-yellow: #ffcc4e;
+            --brand-black: #0d0d0f;
+            --brand-white: #ffffff;
+            --brand-soft: #fff8df;
+            --brand-gray: #6b7280;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            color: var(--brand-black);
+            background:
+                radial-gradient(circle at top right, rgba(255, 204, 78, 0.22), transparent 28%),
+                linear-gradient(180deg, #0d0d0f 0%, #121316 22%, #fff8df 22%, #fffaf0 100%);
+        }
+
+        h1, h2, h3, h4, .display-font {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .soft-shadow {
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.16);
+        }
+
+        .panel-blur {
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .section-line {
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-line::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            bottom: -14px;
+            width: 92px;
+            height: 5px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ffcc4e, #ffffff);
+        }
+
+        .article-copy p {
+            margin: 0;
+        }
+
+        .article-copy p + p {
+            margin-top: 1.15rem;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-anchor {
+            scroll-margin-top: 110px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useState } = React;
+
+        const Icon = ({ children, className, size = 24, ...props }) => (
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width={size}
+                height={size}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={className}
+                {...props}
+            >
+                {children}
+            </svg>
+        );
+
+        const Menu = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></Icon>;
+        const Search = (props) => <Icon {...props}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></Icon>;
+        const ArrowLeft = (props) => <Icon {...props}><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></Icon>;
+        const Sparkles = (props) => <Icon {...props}><path d="m12 3 1.9 4.8L18.5 10l-4.6 2.2L12 17l-1.9-4.8L5.5 10l4.6-2.2L12 3Z" /><path d="M5 3v4" /><path d="M3 5h4" /><path d="M19 16v5" /><path d="M16.5 18.5h5" /></Icon>;
+        const Layers = (props) => <Icon {...props}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></Icon>;
+        const Target = (props) => <Icon {...props}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></Icon>;
+        const Monitor = (props) => <Icon {...props}><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8" /><path d="M12 16v4" /></Icon>;
+        const Megaphone = (props) => <Icon {...props}><path d="m3 11 14-5v12L3 13z" /><path d="M11 15v4a2 2 0 0 1-2 2H8" /><path d="M19 9c1.2.7 2 2 2 3s-.8 2.3-2 3" /></Icon>;
+        const Check = (props) => <Icon {...props}><path d="m5 12 4 4L19 6" /></Icon>;
+        const Clock = (props) => <Icon {...props}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></Icon>;
+
+        const navLinks = [
+            { name: 'الرئيسية', href: 'marketing-team.html' },
+            { name: 'جديد', href: 'offers.html' },
+            { name: 'الخدمات', href: 'services.html' },
+            { name: 'التغطية', href: 'coverage.html' },
+            { name: 'الفعاليات', href: 'events.html' },
+            { name: 'Brand Lab', href: 'brand-lab.html' }
+        ];
+
+        const heroImage = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1600&q=80';
+
+        const keyThemes = [
+            { title: 'التحول الرقمي', text: 'منهج عمل متكامل لإدارة العلاقة مع الجمهور', icon: Monitor },
+            { title: 'التأثير الذكي', text: 'حضور محسوب في الوقت والمنصة والسياق المناسب', icon: Target },
+            { title: 'المحتوى المؤثر', text: 'رسائل بصرية وإنسانية أقرب إلى الجمهور المحلي', icon: Megaphone },
+            { title: 'الهوية الموحدة', text: 'تماسك بصري يعزز التذكر ويبني الثقة', icon: Layers }
+        ];
+
+        const sections = [
+            {
+                id: 'intro',
+                title: 'بين التحول الرقمي وقوة الحضور الذكي',
+                paragraphs: [
+                    'في عالم الاتصالات الحديث، لم تعد المنافسة قائمة فقط على جودة الشبكة أو تنوع الخدمات، بل أصبحت المعركة الحقيقية تدور حول القدرة على بناء حضور ذهني قوي، وهوية متماسكة، وتجربة رقمية متكاملة تجعل العلامة التجارية جزءاً من الحياة اليومية للمستخدم.',
+                    'ومن هذا المنطلق، استطاعت YOU أن ترسم ملامح استراتيجية تسويقية حديثة تقوم على مزيج من الابتكار، والمرونة، والقدرة على مواكبة التحولات الرقمية المتسارعة.'
+                ]
+            },
+            {
+                id: 'digital-transformation',
+                title: 'التحول الرقمي كمنهج عمل',
+                paragraphs: [
+                    'أحد أبرز مرتكزات الاستراتيجية التسويقية في YOU يتمثل في تبني مفهوم التحول الرقمي ليس كأداة تشغيلية فحسب، بل كفلسفة متكاملة لإدارة العلاقة مع الجمهور.',
+                    'فالمنصات الرقمية أصبحت الواجهة الأولى للتواصل مع العملاء، بدءاً من الخدمات الإلكترونية، ووصولاً إلى المحتوى التفاعلي والحملات الذكية.',
+                    'هذا التحول مكّن العلامة من الوصول إلى جمهور أكثر تنوعاً، خصوصاً فئة الشباب، الذين باتوا يبحثون عن السرعة، والبساطة، والتجربة الرقمية السلسة. كما ساهم في بناء صورة حديثة للشركة باعتبارها علامة متجددة تواكب المستقبل ولا تكتفي بالأدوات التقليدية.'
+                ]
+            },
+            {
+                id: 'social-media',
+                title: 'الإعلان عبر التواصل الاجتماعي',
+                paragraphs: [
+                    'أدركت YOU مبكراً أن شبكات التواصل الاجتماعي لم تعد مجرد منصات للنشر، بل أصبحت ساحات حقيقية لتشكيل الرأي والانطباع والولاء.',
+                    'ولهذا اتجهت الشركة إلى بناء حضور إعلاني يعتمد على محتوى بصري جذاب، ورسائل مختصرة ومؤثرة، وحملات تفاعلية، وتوظيف الاتجاهات الرقمية الحديثة، وصناعة محتوى قريب من الثقافة المحلية والهوية اليمنية.',
+                    'وقد ساعد هذا التوجه على خلق حالة من القرب بين العلامة التجارية والجمهور، بحيث أصبحت الحملات التسويقية أكثر إنسانية وأقل رسمية، وأكثر قدرة على الانتشار والتفاعل.'
+                ],
+                bullets: [
+                    'المحتوى البصري الجذاب',
+                    'الرسائل المختصرة والمؤثرة',
+                    'الحملات التفاعلية',
+                    'توظيف الاتجاهات الرقمية الحديثة',
+                    'صناعة محتوى قريب من الثقافة المحلية والهوية اليمنية'
+                ]
+            },
+            {
+                id: 'smart-presence',
+                title: 'الحضور الذكي وصناعة التأثير',
+                paragraphs: [
+                    'الحضور الذكي لا يعني الظهور المستمر فقط، بل الظهور في المكان والوقت والطريقة المناسبة.',
+                    'ومن خلال هذا المفهوم، حرصت YOU على أن يكون حضورها التسويقي متوازناً ومدروساً، سواء في المناسبات الوطنية، أو الفعاليات الجماهيرية، أو الرعايات، أو الحملات الرقمية.',
+                    'هذا النوع من الحضور يمنح العلامة التجارية قيمة تتجاوز الإعلان التقليدي، لتصبح جزءاً من المشهد الاجتماعي والثقافي، وليس مجرد مزود لخدمة اتصالات.'
+                ]
+            },
+            {
+                id: 'balanced-promotion',
+                title: 'الترويج المتوازن',
+                paragraphs: [
+                    'تعتمد الاستراتيجيات الحديثة على تحقيق توازن دقيق بين الترويج المباشر وبناء الصورة الذهنية طويلة المدى.',
+                    'وفي هذا السياق، تبدو YOU حريصة على عدم تحويل المحتوى التسويقي إلى مجرد عروض وخصومات متكررة، بل تسعى إلى المزج بين الرسائل التجارية، والمحتوى التوعوي، والحملات المجتمعية، والمحتوى الإبداعي، والهوية البصرية الموحدة.',
+                    'هذا التوازن يساهم في الحفاظ على اهتمام الجمهور دون خلق حالة من التشبع الإعلاني أو فقدان القيمة المعنوية للعلامة.'
+                ],
+                bullets: [
+                    'الرسائل التجارية',
+                    'المحتوى التوعوي',
+                    'الحملات المجتمعية',
+                    'المحتوى الإبداعي',
+                    'الهوية البصرية الموحدة'
+                ]
+            },
+            {
+                id: 'visual-identity',
+                title: 'توحيد الهوية البصرية',
+                paragraphs: [
+                    'من أهم عناصر نجاح أي علامة تجارية القدرة على خلق هوية بصرية متماسكة وسهلة التمييز. وقد نجحت YOU في بناء شخصية بصرية واضحة تعتمد على البساطة والحداثة والألوان المرتبطة بالحيوية والطاقة.',
+                    'توحيد الهوية لا يقتصر على الشعار فقط، بل يشمل أسلوب التصاميم، وطريقة عرض المحتوى، ولغة الرسائل، وأنماط الإعلان، وتجربة المستخدم الرقمية.',
+                    'ومع تكرار هذا الحضور البصري بشكل احترافي، تتعزز قابلية التذكر لدى الجمهور، وهو ما يمثل أحد أهم أهداف التسويق الحديث.'
+                ],
+                bullets: [
+                    'أسلوب التصاميم',
+                    'طريقة عرض المحتوى',
+                    'لغة الرسائل',
+                    'أنماط الإعلان',
+                    'تجربة المستخدم الرقمية'
+                ]
+            },
+            {
+                id: 'brand-strength',
+                title: 'قوة حضور العلامة التجارية',
+                paragraphs: [
+                    'العلامة القوية ليست الأكثر ضجيجاً، بل الأكثر رسوخاً في الوعي العام. ومن خلال استراتيجياتها المتعددة، استطاعت YOU أن تبني حضوراً يحمل دلالات الحداثة، والطموح، والقرب من المستخدم.',
+                    'ويظهر ذلك في قدرة العلامة على خلق ارتباط عاطفي مع الجمهور، عبر لغة بصرية حديثة، ورسائل متفائلة، وحملات تعكس روح التحدي والتطور، وهو ما يمنح العلامة بعداً يتجاوز الجانب التجاري التقليدي.'
+                ]
+            },
+            {
+                id: 'competition',
+                title: 'حمى التنافس في سوق الاتصالات',
+                paragraphs: [
+                    'يشهد قطاع الاتصالات تنافساً متسارعاً يتطلب تجديداً دائماً في الأدوات والأساليب التسويقية. وفي ظل هذا الواقع، أصبحت سرعة التفاعل، والقدرة على الابتكار، وفهم سلوك الجمهور عوامل حاسمة في البقاء ضمن دائرة التأثير.',
+                    'حمى التنافس لا تعني فقط زيادة الحملات الإعلانية، بل تعني أيضاً رفع مستوى الجودة البصرية، وتحسين تجربة العميل، وتطوير الخطاب الإعلامي، وبناء محتوى أكثر ذكاءً واحترافية.',
+                    'ومن هنا تبدو المعركة الحقيقية في المستقبل معركة صورة ذهنية بقدر ما هي معركة خدمات وتقنيات.'
+                ]
+            },
+            {
+                id: 'future-vision',
+                title: 'رؤية مستقبلية',
+                paragraphs: [
+                    'المستقبل التسويقي في YOU يبدو مرتبطاً بشكل مباشر بمزيد من الاستثمار في الذكاء الرقمي، وصناعة المحتوى الإبداعي، وتحليل سلوك المستخدم، والاعتماد على الحملات المخصصة التي تستهدف كل شريحة بطريقة مختلفة.',
+                    'كما أن تعزيز التكامل بين التكنولوجيا والهوية المحلية سيمنح العلامة قدرة أكبر على التميز داخل السوق، خصوصاً في ظل التحولات المتسارعة التي يشهدها العالم الرقمي.',
+                    'وفي النهاية، فإن نجاح الاستراتيجيات التسويقية لا يقاس فقط بحجم الانتشار، بل بقدرتها على صناعة الثقة، وترسيخ الهوية، وتحويل العلامة التجارية إلى تجربة يشعر المستخدم بأنها تمثله وتعبر عنه.'
+                ]
+            }
+        ];
+
+        const summaryStats = [
+            { label: 'المحاور الرئيسية', value: '8' },
+            { label: 'زمن القراءة', value: '6-8 دقائق' },
+            { label: 'التركيز', value: 'التحول الرقمي + الحضور الذكي' }
+        ];
+
+        const assetSrc = (path) => encodeURI(path);
+        const sharedLogoSrc = 'Offers Photos/company-logo.jpg';
+
+        const BrandLogo = ({ className = 'h-12 w-auto', alt = 'شعار الشركة' }) => (
+            <img
+                src={assetSrc(sharedLogoSrc)}
+                alt={alt}
+                loading="lazy"
+                className={`block object-contain ${className}`}
+            />
+        );
+
+        const normalizeSearchText = (value = '') => value.toLowerCase().replace(/\s+/g, ' ').trim();
+
+        const performPageSearch = (query) => {
+            const normalizedQuery = normalizeSearchText(query);
+            if (!normalizedQuery) return false;
+
+            const candidates = Array.from(document.querySelectorAll('article, section, main h1, main h2, main h3, li'))
+                .filter((element) => !element.closest('header') && !element.closest('footer'));
+
+            const match = candidates.find((element) => normalizeSearchText(element.textContent).includes(normalizedQuery));
+
+            if (match) {
+                match.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const previousOutline = match.style.outline;
+                const previousOutlineOffset = match.style.outlineOffset;
+                const previousTransition = match.style.transition;
+                match.style.transition = 'outline 0.2s ease, outline-offset 0.2s ease';
+                match.style.outline = '3px solid #ffcc4e';
+                match.style.outlineOffset = '10px';
+                window.setTimeout(() => {
+                    match.style.outline = previousOutline;
+                    match.style.outlineOffset = previousOutlineOffset;
+                    match.style.transition = previousTransition;
+                }, 1800);
+                return true;
+            }
+
+            if (typeof window.find === 'function' && window.find(query, false, false, true, false, false, false)) {
+                return true;
+            }
+
+            window.alert('لم يتم العثور على نتيجة مطابقة داخل الصفحة.');
+            return false;
+        };
+
+        const SearchForm = ({ placeholder, fullWidth = false, onSubmitDone }) => {
+            const [query, setQuery] = useState('');
+
+            const handleSubmit = (event) => {
+                event.preventDefault();
+                const normalizedQuery = query.trim();
+                if (!normalizedQuery) return;
+                onSubmitDone?.();
+                window.location.href = `search.html?${new URLSearchParams({ q: normalizedQuery }).toString()}`;
+            };
+
+            return (
+                <form onSubmit={handleSubmit} className={`flex items-center gap-2 ${fullWidth ? 'w-full' : ''}`}>
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        dir="rtl"
+                        lang="ar"
+                        placeholder={placeholder}
+                        className={`${fullWidth ? 'w-full py-3' : 'w-56 py-2.5'} rounded-full border border-white/15 bg-white px-5 text-right text-sm text-black placeholder:text-black/45 outline-none transition focus:border-[#ffcc4e]`}
+                    />
+                    <button type="submit" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]" aria-label="تنفيذ البحث">
+                        <Search size={18} />
+                    </button>
+                </form>
+            );
+        };
+
+        const Navbar = () => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            return (
+                <header className="sticky top-0 z-50">
+                    <nav className="border-b border-white/10 bg-black/90 text-white backdrop-blur-xl">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex min-h-[84px] items-center justify-between gap-4 py-4">
+                                <a href="marketing-team.html" className="flex items-center gap-3 shrink-0">
+                                    <BrandLogo />
+                                    <div>
+                                        <div className="display-font text-xl font-extrabold uppercase tracking-[0.22em]">
+                                            MarketingTeam
+                                        </div>
+                                        <div className="text-xs text-white/55">مقال استراتيجي</div>
+                                    </div>
+                                </a>
+
+                                <div className="hidden lg:flex items-center gap-7">
+                                    {navLinks.map((link) => (
+                                        <a
+                                            key={link.name}
+                                            href={link.href}
+                                            className="text-sm font-bold text-white/82 transition-colors hover:text-[#ffcc4e]"
+                                        >
+                                            {link.name}
+                                        </a>
+                                    ))}
+                                </div>
+
+                                <div className="hidden md:flex items-center gap-3">
+                                    <SearchForm placeholder="ابحث في المقال" />
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e] lg:hidden"
+                                    onClick={() => setIsOpen((value) => !value)}
+                                >
+                                    {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {isOpen && (
+                            <div className="border-t border-white/10 lg:hidden">
+                                <div className="max-w-7xl mx-auto px-4 pb-5 pt-4">
+                                    <div className="mb-4">
+                                        <SearchForm placeholder="ابحث في المقال" fullWidth={true} onSubmitDone={() => setIsOpen(false)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        {navLinks.map((link) => (
+                                            <a
+                                                key={link.name}
+                                                href={link.href}
+                                                onClick={() => setIsOpen(false)}
+                                                className="rounded-2xl bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:bg-[#ffcc4e] hover:text-black"
+                                            >
+                                                {link.name}
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </nav>
+                </header>
+            );
+        };
+
+        const Hero = () => (
+            <section className="relative overflow-hidden bg-black text-white">
+                <div
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url(${heroImage})` }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/58 to-[#0d0d0f]"></div>
+
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 lg:py-24">
+                    <div className="max-w-4xl">
+                        <div className="inline-flex rounded-full border border-white/10 bg-white/10 px-4 py-1 text-xs font-black tracking-[0.18em] text-[#ffcc4e] panel-blur">
+                            YOU MARKETING STRATEGY
+                        </div>
+                        <h1 className="mt-6 text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.15]">
+                            الاستراتيجيات التسويقية في YOU
+                        </h1>
+                        <h2 className="mt-5 text-xl md:text-3xl font-bold text-white/88">
+                            بين التحول الرقمي وقوة الحضور الذكي
+                        </h2>
+                        <p className="mt-7 max-w-3xl text-base md:text-xl leading-8 text-white/82">
+                            قراءة تحليلية في كيف تبني العلامة حضورها الرقمي، وتوازن بين الرسالة التجارية والصورة الذهنية، وتحوّل الاتصال اليومي إلى تجربة تترك أثراً طويل المدى.
+                        </p>
+
+                        <div className="mt-10 grid gap-4 md:grid-cols-3">
+                            {summaryStats.map((item) => (
+                                <div key={item.label} className="rounded-[26px] border border-white/12 bg-white/10 p-5 panel-blur">
+                                    <div className="text-xs font-black tracking-[0.18em] text-[#ffcc4e]">{item.label}</div>
+                                    <div className="mt-3 text-2xl font-extrabold">{item.value}</div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const ThemeCards = () => (
+            <section className="relative -mt-10 z-10 px-4 pb-12">
+                <div className="max-w-7xl mx-auto">
+                    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+                        {keyThemes.map((item, index) => (
+                            <article
+                                key={item.title}
+                                className="reveal rounded-[30px] border border-white/60 bg-white/85 p-7 shadow-[0_18px_45px_rgba(15,15,16,0.08)] backdrop-blur-sm"
+                                style={{ transitionDelay: `${index * 70}ms` }}
+                            >
+                                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-black text-[#ffcc4e]">
+                                    <item.icon size={20} />
+                                </div>
+                                <h3 className="mt-5 text-2xl font-extrabold text-black">{item.title}</h3>
+                                <p className="mt-3 text-sm leading-7 text-gray-700">{item.text}</p>
+                            </article>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Toc = () => (
+            <aside className="reveal lg:sticky lg:top-28">
+                <div className="rounded-[30px] bg-black p-6 text-white soft-shadow">
+                    <div className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-black tracking-[0.16em] text-[#ffcc4e]">
+                        التنقل السريع
+                    </div>
+                    <div className="mt-6 space-y-3">
+                        {sections.map((section, index) => (
+                            <a
+                                key={section.id}
+                                href={`#${section.id}`}
+                                className="block rounded-2xl border border-white/8 bg-white/4 px-4 py-3 text-sm font-bold text-white/82 transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                            >
+                                <span className="ml-2 text-[#ffcc4e]">{String(index + 1).padStart(2, '0')}</span>
+                                {section.title}
+                            </a>
+                        ))}
+                    </div>
+                    <div className="mt-6 rounded-[24px] bg-[#ffcc4e] p-4 text-black">
+                        <div className="text-xs font-black tracking-[0.18em]">الفكرة المركزية</div>
+                        <p className="mt-3 text-sm leading-7 font-bold">
+                            التسويق الحديث في الاتصالات هو معركة صورة ذهنية بقدر ما هو معركة خدمات وتقنيات.
+                        </p>
+                    </div>
+                </div>
+            </aside>
+        );
+
+        const ArticleSection = ({ section, index }) => (
+            <section id={section.id} className="section-anchor reveal rounded-[34px] bg-white p-7 md:p-10 soft-shadow">
+                <div className="flex items-start justify-between gap-5">
+                    <div>
+                        <div className="inline-flex rounded-full bg-[#fff0b9] px-4 py-1 text-xs font-black tracking-[0.16em] text-black">
+                            المحور {String(index + 1).padStart(2, '0')}
+                        </div>
+                        <h2 className="section-line mt-5 text-3xl md:text-4xl font-extrabold text-black">
+                            {section.title}
+                        </h2>
+                    </div>
+                    <div className="hidden md:flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-black text-[#ffcc4e]">
+                        <Sparkles size={22} />
+                    </div>
+                </div>
+
+                <div className="article-copy mt-10 text-base md:text-lg leading-9 text-gray-800">
+                    {section.paragraphs.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                    ))}
+                </div>
+
+                {section.bullets && (
+                    <div className="mt-8 grid gap-3 md:grid-cols-2">
+                        {section.bullets.map((bullet) => (
+                            <div key={bullet} className="flex items-center gap-3 rounded-[22px] border border-[#ffe29a] bg-[#fff8df] px-4 py-4 text-sm font-bold text-black">
+                                <Check size={16} className="shrink-0 text-[#b88600]" />
+                                <span>{bullet}</span>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </section>
+        );
+
+        const QuoteBand = () => (
+            <section className="reveal overflow-hidden rounded-[34px] bg-black text-white soft-shadow">
+                <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr]">
+                    <div className="bg-[#ffcc4e] p-8 text-black md:p-10">
+                        <div className="text-xs font-black tracking-[0.18em]">KEY INSIGHT</div>
+                        <div className="mt-4 text-3xl font-extrabold leading-[1.35]">
+                            المعركة الحقيقية في المستقبل هي معركة صورة ذهنية.
+                        </div>
+                    </div>
+                    <div className="p-8 md:p-10">
+                        <p className="text-lg leading-9 text-white/82">
+                            في سوق الاتصالات، لا يكفي أن تكون الخدمة جيدة فقط. ما يبقى في الذاكرة هو طريقة تقديمها، ونبرة الحديث عنها، وقدرة العلامة على أن تبدو أقرب، أوضح، وأكثر مواكبة من الآخرين.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer className="bg-[#0b0b0c] text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                    <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr_0.8fr]">
+                        <div>
+                            <div className="flex items-center gap-3">
+                                <BrandLogo className="h-14 w-auto" />
+                                <div>
+                                    <div className="display-font text-2xl font-extrabold uppercase tracking-[0.2em]">
+                                        Marketing Team
+                                    </div>
+                                    <div className="text-sm text-white/55">مقال تحليلي ضمن المنصة التسويقية</div>
+                                </div>
+                            </div>
+                            <p className="mt-5 max-w-md text-sm leading-7 text-white/68">
+                                هذا المقال جزء من المسار المعرفي للموقع، ويعرض الرؤية التسويقية بلغة تحليلية واضحة مرتبطة بالهوية العامة للفريق.
+                            </p>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            {navLinks.map((link) => (
+                                <a
+                                    key={link.name}
+                                    href={link.href}
+                                    className="rounded-2xl border border-white/8 bg-white/4 px-4 py-3 text-sm font-bold text-white/80 transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                >
+                                    {link.name}
+                                </a>
+                            ))}
+                        </div>
+
+                        <div>
+                            <div className="text-sm font-bold tracking-[0.18em] text-[#ffcc4e]">NEXT STEP</div>
+                            <a
+                                href="marketing-team.html"
+                                className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#ffcc4e] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-1 hover:bg-white"
+                            >
+                                العودة إلى الصفحة الرئيسية
+                                <ArrowLeft size={16} />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            useEffect(() => {
+                const nodes = Array.from(document.querySelectorAll('.reveal'));
+
+                if (!nodes.length || !('IntersectionObserver' in window)) {
+                    nodes.forEach((node) => node.classList.add('visible'));
+                    return undefined;
+                }
+
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('visible');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.16 }
+                );
+
+                nodes.forEach((node) => observer.observe(node));
+                return () => observer.disconnect();
+            }, []);
+
+            return (
+                <div className="min-h-screen overflow-x-hidden">
+                    <Navbar />
+                    <Hero />
+                    <ThemeCards />
+
+                    <main className="pb-16 md:pb-24">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="grid gap-8 lg:grid-cols-[0.72fr_0.28fr]">
+                                <div className="space-y-8">
+                                    {sections.slice(0, 4).map((section, index) => (
+                                        <ArticleSection key={section.id} section={section} index={index} />
+                                    ))}
+                                    <QuoteBand />
+                                    {sections.slice(4).map((section, index) => (
+                                        <ArticleSection key={section.id} section={section} index={index + 4} />
+                                    ))}
+                                </div>
+                                <Toc />
+                            </div>
+                        </div>
+                    </main>
+
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+    <script src="site-assistant-data.js"></script>
+    <script src="site-assistant.js"></script>
+</body>
+</html>

@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketing Team - فريق التسويق</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800;900&display=swap');
+
+        :root {
+            --brand-yellow: #ffcc4e;
+            --brand-black: #0f0f10;
+            --brand-cream: #fff7dc;
+            --brand-red: #ef5b3f;
+            --brand-sand: #f5e4a5;
+            --brand-gray: #6b7280;
+            --panel-shadow: 0 28px 80px rgba(15, 15, 16, 0.14);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            color: var(--brand-black);
+            background:
+                radial-gradient(circle at top right, rgba(255, 204, 78, 0.45), transparent 28%),
+                radial-gradient(circle at bottom left, rgba(239, 91, 63, 0.18), transparent 24%),
+                linear-gradient(180deg, #fffaf0 0%, #ffe07f 45%, #ffcc4e 100%);
+        }
+
+        h1, h2, h3, h4, .display-font {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .hero-pattern {
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 34px 34px;
+        }
+
+        .soft-panel {
+            box-shadow: var(--panel-shadow);
+        }
+
+        .section-divider {
+            position: relative;
+        }
+
+        .section-divider::after {
+            content: "";
+            position: absolute;
+            bottom: -18px;
+            right: 0;
+            width: 92px;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--brand-red), var(--brand-yellow));
+        }
+
+        .glass-line {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px);
+        }
+
+        .white-title-outline {
+            text-shadow:
+                -1px -1px 0 rgba(0, 0, 0, 0.78),
+                1px -1px 0 rgba(0, 0, 0, 0.78),
+                -1px 1px 0 rgba(0, 0, 0, 0.78),
+                1px 1px 0 rgba(0, 0, 0, 0.78),
+                0 10px 24px rgba(0, 0, 0, 0.32);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(42px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal[data-direction="left"] {
+            transform: translateX(-48px);
+        }
+
+        .reveal[data-direction="right"] {
+            transform: translateX(48px);
+        }
+
+        .reveal.is-visible[data-direction="left"],
+        .reveal.is-visible[data-direction="right"] {
+            transform: translateX(0);
+        }
+
+        .bg-mesh {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 204, 78, 0.22), transparent 28%),
+                radial-gradient(circle at 80% 10%, rgba(239, 91, 63, 0.14), transparent 24%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 247, 220, 0.96));
+        }
+
+        .hero-slide::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(115deg, rgba(15, 15, 16, 0.76) 25%, rgba(15, 15, 16, 0.35) 58%, rgba(15, 15, 16, 0.78) 100%);
+        }
+
+        .news-copy {
+            white-space: pre-line;
+        }
+
+        .floating-ring {
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 40px rgba(0, 0, 0, 0.16);
+        }
+
+        .link-underline {
+            background-image: linear-gradient(currentColor, currentColor);
+            background-repeat: no-repeat;
+            background-position: right bottom;
+            background-size: 0% 2px;
+            transition: background-size 0.28s ease;
+        }
+
+        .link-underline:hover {
+            background-size: 100% 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .reveal,
+            .reveal[data-direction="left"],
+            .reveal[data-direction="right"] {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useEffect, useState } = React;
+
+        const Icon = ({ children, className, size = 24, ...props }) => (
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width={size}
+                height={size}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={className}
+                {...props}
+            >
+                {children}
+            </svg>
+        );
+
+        const Menu = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></Icon>;
+        const Search = (props) => <Icon {...props}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></Icon>;
+        const ArrowLeft = (props) => <Icon {...props}><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></Icon>;
+        const ChevronLeft = (props) => <Icon {...props}><path d="m15 18-6-6 6-6" /></Icon>;
+        const ChevronRight = (props) => <Icon {...props}><path d="m9 18 6-6-6-6" /></Icon>;
+        const Facebook = (props) => <Icon {...props}><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></Icon>;
+        const Twitter = (props) => <Icon {...props}><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" /></Icon>;
+        const Linkedin = (props) => <Icon {...props}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></Icon>;
+        const Instagram = (props) => <Icon {...props}><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></Icon>;
+        const Youtube = (props) => <Icon {...props}><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" /><path d="m10 15 5-3-5-3z" /></Icon>;
+        const Phone = (props) => <Icon {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></Icon>;
+        const Layers = (props) => <Icon {...props}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></Icon>;
+        const Star = (props) => <Icon {...props}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></Icon>;
+        const Shield = (props) => <Icon {...props}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" /></Icon>;
+        const NetworkTower = (props) => <Icon {...props}><path d="M12 4v16" /><path d="m9 20 3-5 3 5" /><path d="M6.5 8.5a8 8 0 0 1 0 7" /><path d="M17.5 8.5a8 8 0 0 0 0 7" /><path d="M3.5 5.5a12 12 0 0 1 0 13" /><path d="M20.5 5.5a12 12 0 0 0 0 13" /></Icon>;
+        const Gift = (props) => <Icon {...props}><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></Icon>;
+        const Sparkles = (props) => <Icon {...props}><path d="m12 3 1.9 4.8L18.5 10l-4.6 2.2L12 17l-1.9-4.8L5.5 10l4.6-2.2L12 3Z" /><path d="M5 3v4" /><path d="M3 5h4" /><path d="M19 16v5" /><path d="M16.5 18.5h5" /></Icon>;
+        const Clock = (props) => <Icon {...props}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></Icon>;
+
+        const navLinks = [
+            { name: 'الرئيسية', href: '#home' },
+            { name: 'جديد', href: 'offers.html' },
+            { name: 'الخدمات', href: 'services.html' },
+            { name: 'التغطية', href: 'coverage.html' },
+            { name: 'الفعاليات', href: 'events.html' },
+            { name: 'Brand Lab', href: 'brand-lab.html' }
+        ];
+
+        const heroSlides = [
+            {
+                title: 'الاستراتيجيات التسويقية في YOU',
+                eyebrow: 'حضور أقوى ورسالة أوضح',
+                description: 'بناء حملات تسويقية متكاملة تجمع بين الهوية البصرية، الرسالة المؤثرة، والانتشار متعدد القنوات للوصول إلى الجمهور في اللحظة المناسبة.',
+                buttonText: 'اكتشف محاور العمل',
+                image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1600&q=80',
+                href: 'you-marketing-strategies.html'
+            },
+            {
+                title: 'القنوات التسويقية وخطة الانتشار',
+                eyebrow: 'منصات مترابطة بتوقيت ذكي',
+                description: 'تنسيق الرسائل عبر القنوات الرقمية والميدانية لصناعة تجربة موحدة تعزز التفاعل، ترفع التذكّر، وتحوّل الاهتمام إلى ولاء فعلي.',
+                buttonText: 'استعرض القنوات',
+                image: 'https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?auto=format&fit=crop&w=1600&q=80',
+                href: 'marketing-channels-plan.html'
+            },
+            {
+                title: 'عوامل نجاح الرسالة التسويقية',
+                eyebrow: 'قيمة + توقيت + لغة إنسانية',
+                description: 'الرسالة الناجحة لا تبيع فقط، بل تشرح الفائدة وتبني الثقة وتقدّم سبباً واضحاً يجعل الجمهور يتفاعل ويعود من جديد.',
+                buttonText: 'اعرف ما ينجح',
+                image: 'Main Page photos/Banner 3.webp',
+                href: 'marketing-message-success.html'
+            }
+        ];
+
+        const overviewCards = [
+            { title: 'جديد التسويق', text: 'أقوى الباقات والحملات التي تستحق الظهور الفوري.', icon: Gift, href: 'offers.html', image: 'Main Page photos/Offers.jpg' },
+            { title: 'آخر الخدمات', text: 'خدمات رقمية تجعل تجربة العميل أبسط وأسرع.', icon: Layers, href: 'services.html', image: 'Main Page photos/services.jpg' },
+            { title: 'أخبار التغطية', text: 'معلومات واضحة حول التجوال والتواصل في كل مكان.', icon: NetworkTower, href: 'coverage.html', image: 'Main Page photos/Coverage.jpg' },
+            { title: 'آخر الفعاليات', text: 'قصص حضور وشراكات ترفع قيمة العلامة التجارية.', icon: Star, href: 'events.html', image: 'Main Page photos/Spoonsorships.jpg' }
+        ];
+
+        const offers = [
+            {
+                id: 'offer-01',
+                title: 'راسل كل الشبكات المحلية',
+                subtitle: 'مع باقة مكس 300',
+                description: 'تحتوي الباقة على:\n• 300 دقيقة داخل الشبكة\n• 300 رسالة لكل الشبكات المحلية\n• 300 ميجابايت إنترنت بتقنية 2G و4G\n• فقط بـ 1250 ريال شاملة الضريبة\n• صلاحية 30 يوماً\n• لشراء الباقة اطلب الرمز #300*551*',
+                image: 'Main Page photos/offer1.webp',
+                href: 'offers.html#offer-01'
+            },
+            {
+                id: 'offer-02',
+                title: 'راسل أكثر مع باقة 1000 رسالة',
+                subtitle: '1000 رسالة لكل الشبكات المحلية',
+                description: 'هذه الباقة تعطيك:\n• 1000 رسالة لكل الشبكات المحلية\n• تستخدمها خلال 30 يوماً\n• بسعر 1210 ريالاً شاملاً الضريبة\n• لشراء الباقة اطلب الرمز #2*551*\n• متاحة عبر YOUApp ومراكز الخدمة ونقاط البيع والمحافظ الإلكترونية',
+                image: 'Offers Photos/offer-02.jpg',
+                href: 'offers.html#offer-02'
+            },
+            {
+                id: 'offer-03',
+                title: 'راسل كل الشبكات المحلية',
+                subtitle: 'مع باقة مكس 600',
+                description: 'تحتوي الباقة على:\n• 600 دقيقة داخل الشبكة\n• 600 رسالة لكل الشبكات المحلية\n• 600 ميجابايت إنترنت بتقنية 2G و4G\n• فقط بـ 2420 ريال شاملة الضريبة\n• صلاحية 30 يوماً\n• لشراء الباقة اطلب الرمز #600*551*',
+                image: 'Offers Photos/offer-03.jpg',
+                href: 'offers.html#offer-03'
+            },
+            {
+                id: 'offer-04',
+                title: 'وفر فورجي 9 جيجا',
+                subtitle: 'قسمنا لك احتياجك اليومي بذكاء وتوفير',
+                description: 'مع باقة وفر فورجي 9 جيجا:\n• 5 جيجا فورجي تبقيك متصلاً طوال اليوم\n• 4 جيجا فورجي من الساعة 2 ليلاً حتى 11 صباحاً\n• مناسبة للمشاهدة وتحميل الألعاب وتحديث التطبيقات\n• فقط بـ 3485 ريال شامل الضريبة\n• صلاحية 30 يوماً\n• للشراء اطلب الرمز #42*551*\n• متاحة عبر تطبيق YOUApp والمحافظ الإلكترونية ونقاط البيع',
+                image: 'Offers Photos/Offer4.png',
+                href: 'offers.html#offer-04'
+            }
+        ];
+
+        const services = [
+            {
+                title: 'الرمز السحري بين يديك',
+                subtitle: 'تعرف على أرصدتك وباقاتك',
+                description: 'لا تدع الإنترنت ينقطع فجأة. بلمسة واحدة استخدم الرمز #144* لتظل دائماً في الصورة:\n• رصيدك المتبقي من الدقائق والرسائل والإنترنت.\n• تاريخ صلاحية باقاتك المفعلة.',
+                image: 'Main Page photos/144.jpg',
+                href: 'services.html#service-01'
+            },
+            {
+                title: 'تحكم في تطبيق YOU',
+                subtitle: 'لأنه عالمك الرقمي',
+                description: 'إدارة عالمك الرقمي بسهولة عبر التطبيق:\n• شراء وإدارة الباقات.\n• تسديد الفواتير ومتابعة الأرصدة.\n• الاشتراك وإلغاء الخدمات الإضافية.\n• تحويل الرصيد وإدارة المجموعة العائلية.',
+                image: 'Main Page photos/YOUAPP.jpg',
+                href: 'services.html#service-02'
+            },
+            {
+                title: 'طمنهم عليك أثناء التجوال',
+                subtitle: 'بالرسائل القصيرة حول العالم',
+                description: 'لمشتركي الفوترة:\n• استقبال مجاني للرسائل حول العالم.\n• إرسال الرسائل لأي وجهة من العالم: 100 ريال.\n• من الإمارات: 150 ريال.\n• عبر التجوال البحري والجوي: 230 ريال.',
+                image: 'Main Page photos/SMSRoaming.jpg',
+                href: 'services.html#service-04'
+            }
+        ];
+
+        const coverage = {
+            title: 'طمنهم عليك أثناء التجوال',
+            subtitle: 'بالرسائل القصيرة حول العالم',
+            description: 'لمشتركي الفوترة وبدون رسوم تأمين:\n• استقبال مجاني للرسائل حول العالم.\n• إرسال رسائل لأي وجهة من العالم: 100 ريال.\n• من الإمارات: 150 ريال.\n• عبر التجوال البحري والجوي: 230 ريال.\nللتفعيل زوروا مراكز الخدمة.',
+            image: 'Main Page photos/SMSRoaming.jpg',
+            points: [
+                'استقبال الرسائل مجاناً حول العالم',
+                'تعرفة واضحة وسهلة الفهم',
+                'تفعيل مباشر من مراكز الخدمة'
+            ]
+        };
+
+        const eventHighlight = {
+            title: 'بطولة YOU الأولى للبادل',
+            subtitle: 'دعم رياضي يصنع أثراً مجتمعياً',
+            description: 'اختتام مبهر لبطولة YOU الأولى المفتوحة للبادل بدعم حصري من الشركة. تُوّج الثنائي فارس الوزير وعبدالله المروني باللقب، وتم تكريم الرئيس التنفيذي د. إبراهيم الشامي بدرع الاتحاد تقديراً لجهود YOU المستمرة في دعم الرياضة.',
+            image: 'Main Page photos/BADEL.jpg'
+        };
+
+        const brandLabCards = [
+            {
+                title: 'من الفكرة إلى الحملة',
+                text: 'نحوّل brief واحد إلى قصة بصرية ورسائل متسقة تنطلق عبر القنوات المناسبة بسرعة أكبر وجودة أعلى.',
+                icon: Sparkles
+            },
+            {
+                title: 'مكتبة أصول موحدة',
+                text: 'هوية قابلة للتكرار: قوالب، نبرة، ألوان، وأسلوب بصري يختصر الوقت ويحافظ على وضوح العلامة.',
+                icon: Layers
+            },
+            {
+                title: 'قياس يوجّه القرار',
+                text: 'المتابعة لا تنتهي عند النشر. نقرأ الأداء، نراجع التفاعل، ثم نعود بتحسينات أكثر دقة للحملة التالية.',
+                icon: Clock
+            }
+        ];
+
+        const socialLinks = [
+            { name: 'Facebook', icon: Facebook },
+            { name: 'Instagram', icon: Instagram },
+            { name: 'Twitter', icon: Twitter },
+            { name: 'YouTube', icon: Youtube },
+            { name: 'LinkedIn', icon: Linkedin }
+        ];
+
+        const SectionHeader = ({ eyebrow, title, description, align = 'right', light = false }) => (
+            <div className={`max-w-3xl ${align === 'center' ? 'mx-auto text-center' : ''}`}>
+                {eyebrow && (
+                    <span className={`inline-flex items-center rounded-full px-4 py-1 text-xs md:text-sm font-bold tracking-[0.18em] ${light ? 'bg-white/10 text-[#ffcc4e]' : 'bg-black text-[#ffcc4e]'}`}>
+                        {eyebrow}
+                    </span>
+                )}
+                <h2 className={`section-divider mt-5 inline-block text-3xl md:text-5xl font-extrabold ${light ? 'text-white white-title-outline' : 'text-black'}`}>
+                    {title}
+                </h2>
+                <p className={`mt-8 text-base md:text-lg leading-8 ${light ? 'text-white/80' : 'text-gray-700'}`}>
+                    {description}
+                </p>
+            </div>
+        );
+
+        const sharedLogoSrc = 'Offers Photos/company-logo.jpg';
+
+        const BrandLogo = ({ className = 'h-12 w-auto', alt = 'شعار الشركة' }) => (
+            <img
+                src={encodeURI(sharedLogoSrc)}
+                alt={alt}
+                loading="lazy"
+                className={`block object-contain ${className}`}
+            />
+        );
+
+        const cssBgUrl = (path) => `url("${encodeURI(path)}")`;
+        const assetSrc = (path) => encodeURI(path);
+
+        const normalizeSearchText = (value = '') => value.toLowerCase().replace(/\s+/g, ' ').trim();
+
+        const performPageSearch = (query) => {
+            const normalizedQuery = normalizeSearchText(query);
+            if (!normalizedQuery) return false;
+
+            const candidates = Array.from(document.querySelectorAll('article, section, main h1, main h2, main h3, li'))
+                .filter((element) => !element.closest('header') && !element.closest('footer'));
+
+            const match = candidates.find((element) => normalizeSearchText(element.textContent).includes(normalizedQuery));
+
+            if (match) {
+                match.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const previousOutline = match.style.outline;
+                const previousOutlineOffset = match.style.outlineOffset;
+                const previousTransition = match.style.transition;
+                match.style.transition = 'outline 0.2s ease, outline-offset 0.2s ease';
+                match.style.outline = '3px solid #ffcc4e';
+                match.style.outlineOffset = '10px';
+                window.setTimeout(() => {
+                    match.style.outline = previousOutline;
+                    match.style.outlineOffset = previousOutlineOffset;
+                    match.style.transition = previousTransition;
+                }, 1800);
+                return true;
+            }
+
+            if (typeof window.find === 'function' && window.find(query, false, false, true, false, false, false)) {
+                return true;
+            }
+
+            window.alert('لم يتم العثور على نتيجة مطابقة داخل الصفحة.');
+            return false;
+        };
+
+        const SearchForm = ({ placeholder, fullWidth = false, onSubmitDone }) => {
+            const [query, setQuery] = useState('');
+
+            const handleSubmit = (event) => {
+                event.preventDefault();
+                const normalizedQuery = query.trim();
+                if (!normalizedQuery) return;
+                onSubmitDone?.();
+                window.location.href = `search.html?${new URLSearchParams({ q: normalizedQuery }).toString()}`;
+            };
+
+            return (
+                <form onSubmit={handleSubmit} className={`flex items-center gap-2 ${fullWidth ? 'w-full' : ''}`}>
+                    <span className="sr-only">بحث</span>
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        dir="rtl"
+                        lang="ar"
+                        placeholder={placeholder}
+                        className={`${fullWidth ? 'w-full py-3' : 'w-56 py-2.5'} rounded-full border border-white/15 bg-white px-5 text-right text-sm text-black placeholder:text-black/45 outline-none transition focus:border-[#ffcc4e]`}
+                    />
+                    <button
+                        type="submit"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                        aria-label="تنفيذ البحث"
+                    >
+                        <Search size={18} />
+                    </button>
+                </form>
+            );
+        };
+
+        const Navbar = () => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            return (
+                <header className="sticky top-0 z-50">
+                    <nav className="border-b border-white/10 bg-black text-white backdrop-blur-xl">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex min-h-[84px] items-center justify-between gap-4 py-4">
+                                <a href="#home" className="flex items-center gap-3 shrink-0">
+                                    <BrandLogo />
+                                    <div>
+                                        <div className="display-font text-xl font-extrabold uppercase tracking-[0.22em]">
+                                            Marketing Team
+                                        </div>
+                                        <div className="text-xs text-white/60">فريق التسويق</div>
+                                    </div>
+                                </a>
+
+                                <div className="hidden lg:flex items-center gap-7">
+                                    {navLinks.map((link) => (
+                                        <a
+                                            key={link.name}
+                                            href={link.href}
+                                            className="link-underline text-sm font-bold text-white/85 transition-colors hover:text-[#ffcc4e]"
+                                        >
+                                            {link.name}
+                                        </a>
+                                    ))}
+                                </div>
+
+                                <div className="hidden md:flex items-center gap-3">
+                                    <SearchForm placeholder="ابحث داخل الصفحة" />
+                                    <button
+                                        type="button"
+                                        className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                        onClick={() => setIsOpen((value) => !value)}
+                                        aria-expanded={isOpen}
+                                        aria-controls="mobile-menu"
+                                        aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                                    >
+                                        {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                    </button>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                    onClick={() => setIsOpen((value) => !value)}
+                                    aria-expanded={isOpen}
+                                    aria-controls="mobile-menu"
+                                    aria-label={isOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+                                >
+                                    {isOpen ? <X size={22} /> : <Menu size={22} />}
+                                </button>
+                            </div>
+                        </div>
+
+                        {isOpen && (
+                            <div id="mobile-menu" className="border-t border-white/10 lg:hidden">
+                                <div className="max-w-7xl mx-auto px-4 pb-5 pt-4">
+                                    <div className="mb-4 md:hidden">
+                                        <SearchForm placeholder="ابحث داخل الصفحة" fullWidth={true} onSubmitDone={() => setIsOpen(false)} />
+                                    </div>
+                                    <div className="grid gap-2">
+                                        {navLinks.map((link) => (
+                                            <a
+                                                key={link.name}
+                                                href={link.href}
+                                                className="rounded-2xl border border-transparent bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:border-[#ffcc4e] hover:bg-[#ffcc4e] hover:text-black"
+                                                onClick={() => setIsOpen(false)}
+                                            >
+                                                {link.name}
+                                            </a>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </nav>
+                </header>
+            );
+        };
+
+        const Hero = () => {
+            const [currentSlide, setCurrentSlide] = useState(0);
+
+            useEffect(() => {
+                const timer = window.setInterval(() => {
+                    setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+                }, 5500);
+
+                return () => window.clearInterval(timer);
+            }, []);
+
+            const goNext = () => {
+                setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+            };
+
+            const goPrev = () => {
+                setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+            };
+
+            return (
+                <section id="home" className="relative overflow-hidden bg-black">
+                    <div className="absolute inset-0 hero-pattern opacity-20"></div>
+                    <div className="relative min-h-[72vh] lg:min-h-[780px]">
+                        {heroSlides.map((slide, index) => (
+                            <div
+                                key={slide.title}
+                                className={`hero-slide absolute inset-0 transition-opacity duration-1000 ${index === currentSlide ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+                            >
+                                <div
+                                    className={`absolute inset-0 bg-cover bg-center transition-transform duration-[7000ms] ease-out ${index === currentSlide ? 'scale-110' : 'scale-100'}`}
+                                    style={{ backgroundImage: cssBgUrl(slide.image) }}
+                                />
+                            </div>
+                        ))}
+
+                        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+                            <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+                                <div className="reveal is-visible max-w-3xl">
+                                    <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs md:text-sm font-bold tracking-[0.18em] text-[#ffcc4e] glass-line">
+                                        {heroSlides[currentSlide].eyebrow}
+                                    </span>
+                                    <h1 className="white-title-outline mt-6 text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.15] text-white">
+                                        {heroSlides[currentSlide].title}
+                                    </h1>
+                                    <p className="mt-6 max-w-2xl text-lg md:text-xl leading-8 text-white/82">
+                                        {heroSlides[currentSlide].description}
+                                    </p>
+                                    <div className="mt-10 flex flex-wrap items-center gap-4">
+                                        <a
+                                            href={heroSlides[currentSlide].href || '#offers'}
+                                            className="inline-flex items-center gap-2 rounded-full bg-[#ffcc4e] px-7 py-3.5 text-sm md:text-base font-extrabold text-black transition hover:-translate-y-1 hover:bg-white"
+                                        >
+                                            {heroSlides[currentSlide].buttonText}
+                                            <ArrowLeft size={18} />
+                                        </a>
+                                        <a
+                                            href="brand-lab.html"
+                                            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-7 py-3.5 text-sm md:text-base font-bold text-white glass-line transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                        >
+                                            ادخل إلى Brand Lab
+                                            <Sparkles size={18} />
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div className="reveal is-visible lg:justify-self-end">
+                                    <div className="soft-panel rounded-[34px] border border-white/10 bg-white/10 p-5 text-white glass-line">
+                                        <div className="flex items-center justify-between">
+                                            <div>
+                                                <div className="text-xs font-bold tracking-[0.22em] text-[#ffcc4e]">
+                                                    SLIDE {String(currentSlide + 1).padStart(2, '0')}
+                                                </div>
+                                                <div className="mt-2 text-2xl font-extrabold">{heroSlides[currentSlide].eyebrow}</div>
+                                            </div>
+                                            <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-2 text-sm font-bold text-white/80">
+                                                تسويق متكامل
+                                            </div>
+                                        </div>
+                                        <div className="mt-8 flex items-center gap-3">
+                                            <button
+                                                type="button"
+                                                onClick={goNext}
+                                                aria-label="الشريحة التالية"
+                                                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/8 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                            >
+                                                <ChevronRight size={18} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={goPrev}
+                                                aria-label="الشريحة السابقة"
+                                                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/8 text-white transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                            >
+                                                <ChevronLeft size={18} />
+                                            </button>
+                                            <div className="mr-auto flex items-center gap-2">
+                                                {heroSlides.map((slide, index) => (
+                                                    <button
+                                                        key={slide.title}
+                                                        type="button"
+                                                        onClick={() => setCurrentSlide(index)}
+                                                        aria-label={`الانتقال إلى ${slide.title}`}
+                                                        className={`h-2.5 rounded-full transition-all ${index === currentSlide ? 'w-10 bg-[#ffcc4e]' : 'w-2.5 bg-white/35 hover:bg-white/60'}`}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </div>
+                                        <div className="mt-8 rounded-[28px] bg-black/25 p-5">
+                                            <div className="text-sm font-bold text-white/65">مسارات العمل الأساسية</div>
+                                            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                                                {['الهوية', 'المحتوى', 'القنوات', 'القياس'].map((item) => (
+                                                    <div key={item} className="rounded-2xl border border-white/10 bg-white/8 px-4 py-3 font-bold text-white/90">
+                                                        {item}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const OverviewCards = () => (
+            <section className="relative z-20 -mt-16 px-4 pb-12">
+                <div className="max-w-7xl mx-auto">
+                    <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+                        {overviewCards.map((card, index) => (
+                            <a
+                                key={card.title}
+                                href={card.href}
+                                className="reveal group relative min-h-[320px] overflow-hidden rounded-[28px] border border-white/35 bg-black text-white soft-panel"
+                                style={{ transitionDelay: `${index * 120}ms` }}
+                            >
+                                <div
+                                    className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
+                                    style={{ backgroundImage: cssBgUrl(card.image) }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/35 to-transparent"></div>
+                                <div className="relative flex h-full flex-col justify-between p-6">
+                                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ffcc4e] text-black shadow-[0_8px_20px_rgba(255,204,78,0.3)]">
+                                        <card.icon size={20} />
+                                    </div>
+                                    <div>
+                                        <div className="inline-flex rounded-full border border-white/10 bg-white/10 px-3 py-1 text-xs font-bold text-[#ffcc4e]">
+                                            نافذة سريعة
+                                        </div>
+                                        <h3 className="white-title-outline mt-4 text-2xl font-extrabold">{card.title}</h3>
+                                        <p className="mt-3 text-sm leading-7 text-white/75">{card.text}</p>
+                                        <div className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#ffcc4e]">
+                                            انتقل إلى القسم
+                                            <ArrowLeft size={16} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const StorySection = () => (
+            <section className="py-16 md:py-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="bg-mesh soft-panel rounded-[36px] p-8 md:p-12 lg:p-16">
+                        <div className="grid gap-12 lg:grid-cols-2">
+                            <div className="reveal" data-direction="right">
+                                <SectionHeader
+                                    eyebrow="LEADERSHIP ROLE"
+                                    title="الدور الريادي للتسويق"
+                                    description="التسويق لم يعد مجرد أداة ترويج، بل أصبح المحرك الأساسي للنمو وصناعة الفارق التنافسي. من خلال قراءة السوق، فهم الجمهور، وبناء استراتيجيات مبتكرة، نصنع حضوراً يرسخ مكانة العلامة التجارية ويحوّل الرسائل إلى تجربة موحدة ومؤثرة."
+                                />
+                            </div>
+                            <div className="reveal" data-direction="left">
+                                <SectionHeader
+                                    eyebrow="INTERNAL AUDIENCE"
+                                    title="قوة الجمهور الداخلي"
+                                    description="الموظفون هم السفراء الأوائل للعلامة التجارية. عندما يؤمن الفريق بالرسالة والقيم، يتحول إلى امتداد طبيعي للتسويق، ويعزز الثقة لدى الجمهور الخارجي. الاستثمار في الوعي الداخلي هو استثمار مباشر في قوة الأثر وانتشار الرسالة."
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const InfoCard = ({ item, badge = 'تحديث تسويقي', mediaClassName = 'h-56' }) => (
+            <article className="reveal group flex h-full flex-col overflow-hidden rounded-[28px] border border-black/8 bg-white shadow-[0_18px_40px_rgba(15,15,16,0.08)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_22px_55px_rgba(15,15,16,0.14)]">
+                <div className={`relative overflow-hidden ${mediaClassName}`}>
+                    <img
+                        src={assetSrc(item.image)}
+                        alt={item.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                    <div className="absolute right-4 top-4 rounded-full bg-black px-3 py-1 text-xs font-bold text-[#ffcc4e]">
+                        {badge}
+                    </div>
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                    <h3 className="text-2xl font-extrabold text-black">{item.title}</h3>
+                    {item.subtitle && <p className="mt-2 text-sm font-bold text-[#ef5b3f]">{item.subtitle}</p>}
+                    <p className="news-copy mt-4 flex-1 text-sm leading-7 text-gray-700">{item.description}</p>
+                    <a href={item.href || '#footer'} className="mt-6 inline-flex items-center gap-2 text-sm font-extrabold text-black transition hover:text-[#ef5b3f]">
+                        اطلب تفاصيل أكثر
+                        <ArrowLeft size={16} />
+                    </a>
+                </div>
+            </article>
+        );
+
+        const OffersSection = () => (
+            <section id="offers" className="py-16 md:py-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <SectionHeader
+                        title="جديد التسويق"
+                        description="اختيار العروض لا يقوم على حجم المزايا فقط، بل على قدرتها على مخاطبة احتياج العميل بلغة واضحة وسريعة. هنا تظهر العروض الأكثر جاهزية للظهور في الحملات والمنصات."
+                    />
+                    <div className="mt-10 flex justify-start">
+                        <a
+                            href="offers.html"
+                            className="inline-flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-extrabold text-[#ffcc4e] transition hover:-translate-y-1 hover:bg-[#1a1a1d]"
+                        >
+                            افتح صفحة جديد التسويق
+                            <ArrowLeft size={16} />
+                        </a>
+                    </div>
+                    <div className="mt-12 grid gap-8 lg:grid-cols-2">
+                        {offers.map((item) => (
+                            <InfoCard key={item.id} item={item} badge="عرض مميز" mediaClassName="aspect-[16/9]" />
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const ServicesSection = () => (
+            <section id="services" className="py-16 md:py-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <SectionHeader
+                        title="آخر الخدمات التسويقية الفريدة"
+                        description="اختيار الخدمات لا يقوم على حجم المزايا فقط، بل على قدرتها على مخاطبة احتياج العميل بلغة واضحة وسريعة. هنا تظهر الخدمات الأكثر جاهزية للظهور في الحملات والمنصات."
+                    />
+                    <div className="mt-10 flex justify-start">
+                        <a
+                            href="services.html"
+                            className="inline-flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-extrabold text-[#ffcc4e] transition hover:-translate-y-1 hover:bg-[#1a1a1d]"
+                        >
+                            افتح صفحة آخر الخدمات
+                            <ArrowLeft size={16} />
+                        </a>
+                    </div>
+                    <div className="mt-12 grid gap-8 lg:grid-cols-3">
+                        {services.map((item) => (
+                            <InfoCard key={item.title} item={item} badge="خدمة رقمية" mediaClassName="aspect-[16/9]" />
+                        ))}
+                    </div>
+                </div>
+            </section>
+        );
+
+        const CoverageSection = () => (
+            <section id="coverage" className="py-16 md:py-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="overflow-hidden rounded-[36px] bg-black text-white soft-panel">
+                        <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
+                            <div className="reveal p-8 md:p-12 lg:p-16">
+                                <SectionHeader
+                                    eyebrow="ROAMING"
+                                    title={coverage.title}
+                                    description={coverage.description}
+                                    light={true}
+                                />
+                                <div className="mt-10 grid gap-4 sm:grid-cols-3">
+                                    {coverage.points.map((point) => (
+                                        <div key={point} className="rounded-[24px] border border-white/10 bg-white/6 p-4 text-sm font-bold text-white/85">
+                                            {point}
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="mt-8 flex flex-wrap gap-3">
+                                    <a
+                                        href="mailto:roaming@you.com.ye"
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#ffcc4e] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-1 hover:bg-white"
+                                    >
+                                        تواصل مع فريق التجوال
+                                        <ArrowLeft size={16} />
+                                    </a>
+                                    <a
+                                        href="#footer"
+                                        className="inline-flex items-center gap-2 rounded-full border border-white/18 bg-white/8 px-6 py-3 text-sm font-extrabold text-white transition hover:-translate-y-1 hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                    >
+                                        تواصل مع مراكز الخدمة
+                                        <ArrowLeft size={16} />
+                                    </a>
+                                </div>
+                            </div>
+                            <div className="reveal min-h-[340px] lg:min-h-full" data-direction="left">
+                                <div
+                                    className="h-full min-h-[340px] bg-cover bg-center"
+                                    style={{ backgroundImage: `linear-gradient(180deg, rgba(255,204,78,0.08), rgba(0,0,0,0.2)), ${cssBgUrl(coverage.image)}` }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const EventsSection = () => (
+            <section id="events" className="py-16 md:py-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+                        <div className="reveal order-2 lg:order-1">
+                            <div className="rounded-[34px] bg-[#fff4cb] p-8 md:p-10 soft-panel">
+                                <div className="inline-flex rounded-full bg-black px-4 py-1 text-xs font-bold tracking-[0.18em] text-[#ffcc4e]">
+                                    EVENTS
+                                </div>
+                                <h2 className="mt-6 text-3xl md:text-5xl font-extrabold">{eventHighlight.title}</h2>
+                                <p className="mt-4 text-lg font-bold text-[#ef5b3f]">{eventHighlight.subtitle}</p>
+                                <p className="mt-5 text-base leading-8 text-gray-700">{eventHighlight.description}</p>
+                                <div className="mt-8 flex flex-wrap gap-3">
+                                    <a
+                                        href="events.html"
+                                        className="inline-flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-extrabold text-[#ffcc4e] transition hover:-translate-y-1 hover:bg-[#1a1a1d]"
+                                    >
+                                        افتح صفحة آخر الفعاليات
+                                        <ArrowLeft size={16} />
+                                    </a>
+                                    <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black">رعاية</span>
+                                    <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black">حضور مجتمعي</span>
+                                    <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-black">تغطية إعلامية</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="reveal order-1 lg:order-2" data-direction="left">
+                            <div className="relative overflow-hidden rounded-[34px] soft-panel">
+                                <img
+                                    src={eventHighlight.image}
+                                    alt={eventHighlight.title}
+                                    loading="lazy"
+                                    className="h-[380px] w-full object-cover md:h-[520px]"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"></div>
+                                <div className="absolute bottom-0 right-0 left-0 p-6 md:p-8 text-white">
+                                    <div className="max-w-xl rounded-[28px] border border-white/10 bg-black/45 p-5 glass-line">
+                                        <div className="text-xs font-bold tracking-[0.2em] text-[#ffcc4e]">SPORT MARKETING</div>
+                                        <div className="white-title-outline mt-3 text-2xl font-extrabold">حدث يثبت أن الرعاية ليست شعاراً، بل تجربة تُرى وتُتذكّر.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const BrandLabSection = () => (
+            <section id="brand-lab" className="py-16 md:py-24 bg-black text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <SectionHeader
+                        eyebrow="BRAND LAB"
+                        title="المساحة التي تُصنع فيها الفكرة قبل أن تُنشر"
+                        description="Brand Lab ليست مجرد زاوية إبداعية، بل نظام عمل يجمع الفكرة، الصياغة، الهوية، والتنفيذ في مسار واحد واضح. الهدف هو تقليل الفجوة بين التفكير والإطلاق مع الحفاظ على شخصية العلامة."
+                        light={true}
+                    />
+                    <div className="mt-12 grid gap-6 lg:grid-cols-3">
+                        {brandLabCards.map((card, index) => (
+                            <article
+                                key={card.title}
+                                className="reveal floating-ring rounded-[30px] border border-white/10 bg-white/6 p-7"
+                                style={{ transitionDelay: `${index * 120}ms` }}
+                            >
+                                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#ffcc4e] text-black">
+                                    <card.icon size={20} />
+                                </div>
+                                <h3 className="mt-6 text-2xl font-extrabold">{card.title}</h3>
+                                <p className="mt-4 text-sm leading-7 text-white/74">{card.text}</p>
+                            </article>
+                        ))}
+                    </div>
+                    <div className="mt-10 flex justify-start">
+                        <a
+                            href="brand-lab.html"
+                            className="inline-flex items-center gap-2 rounded-full bg-[#ffcc4e] px-6 py-3 text-sm font-extrabold text-black transition hover:-translate-y-1 hover:bg-white"
+                        >
+                            افتح مكتبات Brand Lab
+                            <ArrowLeft size={16} />
+                        </a>
+                    </div>
+                </div>
+            </section>
+        );
+
+        const Footer = () => (
+            <footer id="footer" className="bg-[#0b0b0c] text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                    <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr_0.8fr]">
+                        <div>
+                            <div className="flex items-center gap-3">
+                                <BrandLogo className="h-14 w-auto" />
+                                <div>
+                                    <div className="display-font text-2xl font-extrabold uppercase tracking-[0.2em]">
+                                        Marketing Team
+                                    </div>
+                                    <div className="text-sm text-white/55">بنية مرنة لعرض المبادرات التسويقية</div>
+                                </div>
+                            </div>
+                            <p className="mt-5 max-w-md text-sm leading-7 text-white/68">
+                                صفحة تقديمية مرنة لعرض العروض والخدمات والتغطيات والفعاليات، مع بنية سهلة التعديل والتطوير لاحقاً بما يتوافق مع سياسات الهوية البصرية للشركة.
+                            </p>
+                        </div>
+
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            {navLinks.map((link) => (
+                                <a
+                                    key={link.name}
+                                    href={link.href}
+                                    className="rounded-2xl border border-white/8 bg-white/4 px-4 py-3 text-sm font-bold text-white/80 transition hover:border-[#ffcc4e] hover:text-[#ffcc4e]"
+                                >
+                                    {link.name}
+                                </a>
+                            ))}
+                        </div>
+
+                        <div>
+                            <div className="text-sm font-bold tracking-[0.18em] text-[#ffcc4e]">SOCIAL</div>
+                            <div className="mt-5 flex flex-wrap gap-3">
+                                {socialLinks.map((item) => (
+                                    <a
+                                        key={item.name}
+                                        href="#"
+                                        aria-label={item.name}
+                                        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/5 text-white transition hover:border-[#ffcc4e] hover:bg-[#ffcc4e] hover:text-black"
+                                    >
+                                        <item.icon size={18} />
+                                    </a>
+                                ))}
+                                <a
+                                    href="#"
+                                    aria-label="Phone"
+                                    className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/5 text-white transition hover:border-[#ffcc4e] hover:bg-[#ffcc4e] hover:text-black"
+                                >
+                                    <Phone size={18} />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="mt-12 border-t border-white/10 pt-6 text-center text-sm text-white/45">
+                        © {new Date().getFullYear()} Marketing Team. جميع الحقوق محفوظة.
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            useEffect(() => {
+                const nodes = Array.from(document.querySelectorAll('.reveal'));
+                if (!nodes.length || !('IntersectionObserver' in window)) {
+                    nodes.forEach((node) => node.classList.add('is-visible'));
+                    return undefined;
+                }
+
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('is-visible');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { threshold: 0.2 }
+                );
+
+                nodes.forEach((node) => observer.observe(node));
+
+                return () => observer.disconnect();
+            }, []);
+
+            return (
+                <div className="min-h-screen overflow-x-hidden">
+                    <Navbar />
+                    <Hero />
+                    <OverviewCards />
+                    <StorySection />
+                    <OffersSection />
+                    <ServicesSection />
+                    <CoverageSection />
+                    <EventsSection />
+                    <BrandLabSection />
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
+        );
+    </script>
+    <script src="site-assistant-data.js"></script>
+    <script src="site-assistant.js"></script>
+</body>
+</html>
